@@ -9,7 +9,7 @@ import {
 import { isPlatformBrowser } from '@angular/common';
 import { Observable } from 'rxjs';
 import { SettingsService } from '../../../core/services/settings.service';
-import { ShippingSettings } from '../../../core/models/settings.model';
+import { MarqueeSettings, ShippingSettings } from '../../../core/models/settings.model';
 
 /**
  * Sticky top announcement ticker — pure CSS marquee, zero JS timers, zero memory leaks.
@@ -49,6 +49,9 @@ export class AnnouncementBarComponent implements OnInit {
 
   readonly shippingSettings$: Observable<ShippingSettings> =
     this.settingsService.getShippingSettings();
+
+  readonly marqueeSettings$: Observable<MarqueeSettings> =
+    this.settingsService.getMarqueeSettings();
 
   ngOnInit(): void {
     // Auto-detect RTL from the document direction when @Input is not explicitly set

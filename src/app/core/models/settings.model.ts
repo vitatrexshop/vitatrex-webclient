@@ -29,3 +29,10 @@ export interface ShippingSettings {
 }
 
 export type ShippingSettingsResponse = ApiResponse<ShippingSettings>;
+
+export interface MarqueeSettings {
+  isEnabled: boolean;
+  items: string[];
+}
+
+export type MarqueeSettingsResponse = ApiResponse<MarqueeSettings>;

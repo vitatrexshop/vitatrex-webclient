@@ -1,16 +1,18 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
-import { map, shareReplay } from 'rxjs/operators';
+import { Observable, of } from 'rxjs';
+import { catchError, map, shareReplay } from 'rxjs/operators';
 import { ApiService } from './api.service';
-import { HeroSettings, PromoVideoSettings, ShippingSettings } from '../models/settings.model';
+import { HeroSettings, MarqueeSettings, PromoVideoSettings, ShippingSettings } from '../models/settings.model';
 
 const HERO_SETTINGS_API        = '/settings/hero';
 const PROMO_VIDEO_SETTINGS_API = '/settings/promo-video';
 const SHIPPING_SETTINGS_API    = '/settings/shipping';
+const MARQUEE_SETTINGS_API     = '/settings/marquee';
 
 @Injectable({ providedIn: 'root' })
 export class SettingsService {
   private shippingSettings$?: Observable<ShippingSettings>;
+  private marqueeSettings$?: Observable<MarqueeSettings>;
 
   constructor(private readonly api: ApiService) {}
 
@@ -43,6 +45,23 @@ export class SettingsService {
       );
     }
     return this.shippingSettings$;
+  }
+
+  getMarqueeSettings(): Observable<MarqueeSettings> {
+    if (!this.marqueeSettings$) {
+      this.marqueeSettings$ = this.api.get<MarqueeSettings>(MARQUEE_SETTINGS_API).pipe(
+        map((res: any) => {
+          const raw = res?.data ?? res;
+          return {
+            isEnabled: raw?.isEnabled !== false,
+            items: Array.isArray(raw?.items) ? raw.items : [],
+          } as MarqueeSettings;
+        }),
+        catchError(() => of({ isEnabled: true, items: [] } as MarqueeSettings)),
+        shareReplay(1)
+      );
+    }
+    return this.marqueeSettings$;
   }
 }
 

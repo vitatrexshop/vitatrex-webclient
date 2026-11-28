@@ -20,6 +20,7 @@ import { HighlightPipe } from './pipes/highlight.pipe';
 import { CookieConsentComponent } from './components/cookie-consent/cookie-consent.component';
 import { BundleCardComponent } from './components/bundle-card/bundle-card.component';
 import { ShopBundleCardComponent } from './components/shop-bundle-card/shop-bundle-card.component';
+import { UpsellBannerComponent } from './components/upsell-banner/upsell-banner.component';
 
 const SHARED_COMPONENTS = [
   HeaderComponent,
@@ -29,6 +30,7 @@ const SHARED_COMPONENTS = [
   OfferCardComponent,
   BundleCardComponent,
   ShopBundleCardComponent,
+  UpsellBannerComponent,
   CartDrawerComponent,
   LoadingSpinnerComponent,
   BadgeComponent,

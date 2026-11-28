@@ -1,4 +1,4 @@
-﻿import { Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { map, distinctUntilChanged } from 'rxjs/operators';
 import { CartItem, BundleCartMeta, OfferCartMeta } from '../models/cart.model';
@@ -35,6 +35,43 @@ export class CartService {
   /** Sum of all line totals (unitPrice x quantity) */
   readonly cartTotal$: Observable<number> = this._items$.pipe(
     map((items) => items.reduce((sum, i) => sum + i.itemTotal, 0)),
+    distinctUntilChanged()
+  );
+
+  /**
+   * Total quantity of individual (non-bundle, non-offer) product units.
+   * Used to trigger the upsell banner at >= 2 units.
+   */
+  readonly individualUnitCount$: Observable<number> = this._items$.pipe(
+    map((items) =>
+      items
+        .filter((i) => !i.isBundle && !i.isOffer)
+        .reduce((sum, i) => sum + i.quantity, 0)
+    ),
+    distinctUntilChanged()
+  );
+
+  /**
+   * True when the cart already contains a bundle or offer line item.
+   */
+  readonly hasBundleOrOffer$: Observable<boolean> = this._items$.pipe(
+    map((items) => items.some((i) => i.isBundle || i.isOffer)),
+    distinctUntilChanged()
+  );
+
+  /**
+   * True when the upsell banner should be shown:
+   * individual unit count >= 2 AND no bundle/offer already in cart.
+   */
+  readonly showUpsell$: Observable<boolean> = this._items$.pipe(
+    map((items) => {
+      const hasDeal = items.some((i) => i.isBundle || i.isOffer);
+      if (hasDeal) return false;
+      const units = items
+        .filter((i) => !i.isBundle && !i.isOffer)
+        .reduce((sum, i) => sum + i.quantity, 0);
+      return units >= 2;
+    }),
     distinctUntilChanged()
   );
 
