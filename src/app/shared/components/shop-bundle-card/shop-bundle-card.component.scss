@@ -22,6 +22,58 @@
   box-sizing: border-box;
   cursor: pointer;
 
+  // ── Mobile: vertical card, compact spacing ──────────────────────────
+  @media (max-width: 600px) {
+    padding: 12px;
+    height: auto;
+
+    // Hide absolute badges on mobile to prevent overlap
+    .product-card-360__badges {
+      display: none;
+    }
+
+    // Image: shorter on mobile
+    .product-img-box {
+      aspect-ratio: 16 / 9;
+    }
+
+    &__details {
+      padding-top: 10px;
+    }
+
+    &__title {
+      font-size: 0.95rem;
+    }
+
+    // Pricing row: tighter
+    &__pricing {
+      margin-bottom: 6px;
+
+      .price-main { font-size: 1.05rem; }
+      .price-old  { font-size: 0.8rem; }
+    }
+
+    // Tagline pill: smaller text, full width
+    &__tagline {
+      padding: 5px 10px;
+      margin-bottom: 6px;
+
+      .tagline-text { font-size: 0.7rem; }
+    }
+
+    // Pool hint: smaller
+    &__pool-hint {
+      font-size: 0.68rem;
+      margin-bottom: 10px;
+    }
+
+    // CTA: same full-width, slightly shorter
+    &__cta {
+      height: 40px;
+      font-size: 0.84rem;
+    }
+  }
+
   &:hover {
     transform: translateY(-4px);
     box-shadow: 0 14px 28px rgba(107, 158, 17, 0.14);

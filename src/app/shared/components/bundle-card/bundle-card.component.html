@@ -1,27 +1,19 @@
-<!-- =========================================================================
-     Bundle Card Component — "اصنع باقتك"
-     Dual Mode:
-     1) Full Section Mode (Default, e.g. for Home page)
-     2) Standalone Builder Modal Mode (When [modalBundle] is provided, e.g. for Shop page)
-     ========================================================================= -->
-
-<!-- ══ MODE 1: Standalone Builder Modal (Shop & Direct Triggers) ══════════ -->
+<!-- ══ MODE 1: Standalone Builder Modal (Shop Page) ══════════════════════════ -->
 <div
   class="bc-modal-builder-overlay"
   *ngIf="modalBundle"
   (click)="onOverlayClick($event)"
   role="dialog"
-  [attr.aria-label]="'اصنع باقتك: ' + modalBundle.title"
+  [attr.aria-label]="modalBundle.title"
   aria-modal="true"
+  [attr.dir]="languageService.currentLang === 'ar' ? 'rtl' : 'ltr'"
 >
-  <div class="bc-modal-builder-container" [attr.dir]="languageService.currentLang === 'ar' ? 'rtl' : 'ltr'">
-    
-    <!-- Close Builder Button -->
+  <div class="bc-modal-builder-container" #sectionRoot>
     <button
       type="button"
       class="bc-modal-builder-close"
       (click)="closeBuilderModal()"
-      aria-label="إغلاق نافذة اصنع باقتك"
+      [attr.aria-label]="'BUNDLE_BUILDER.CLOSE_BUILDER_ARIA' | translate"
     >
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <line x1="18" y1="6" x2="6" y2="18"/>
@@ -29,365 +21,318 @@
       </svg>
     </button>
 
-    <!-- The Builder Card in Modal Mode -->
-    <ng-container *ngTemplateOutlet="bundleCardTpl; context: { $implicit: modalBundle, isModalMode: true }"></ng-container>
+    <ng-container
+      *ngTemplateOutlet="bundleCardTpl; context: { $implicit: bundles[0] || modalBundle, isModalMode: true }"
+    ></ng-container>
   </div>
 </div>
 
-<!-- ══ MODE 2: Home Section Mode (When NOT in modalBundle mode) ═══════════ -->
-<section
-  class="bc-section"
-  aria-label="باقات اصنع باقتك الخاصة"
-  *ngIf="!modalBundle && !isLoading && bundles.length > 0"
+<!-- ══ MODE 2: Embedded in Offers Slider ══════════════════════════════════ -->
+<div
+  class="bc-embedded-wrap"
+  *ngIf="!modalBundle && embeddedBundle"
+  #sectionRoot
+  [attr.dir]="languageService.currentLang === 'ar' ? 'rtl' : 'ltr'"
 >
-  <div class="bc-container">
+  <ng-container
+    *ngTemplateOutlet="bundleCardTpl; context: { $implicit: bundles[0] || embeddedBundle, isModalMode: false }"
+  ></ng-container>
+</div>
 
-    <!-- Section Header -->
-    <div class="bc-header">
-      <span class="bc-header-pill">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
-          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/>
-        </svg>
-        باقة مخصصة لك
-      </span>
-      <h2 class="bc-header-title">اصنع باقتك الخاصة</h2>
-      <p class="bc-header-subtitle">
-        منتجان من اختيارك + هدية مجانية — بسعر واحد مميز
-      </p>
-    </div>
+<!-- ══ MODE 3: Standalone Section (Loading / Error / Empty / Loaded) ══════ -->
+<section
+  class="bc-sec"
+  *ngIf="!modalBundle && !embeddedBundle"
+  #sectionRoot
+  [attr.dir]="languageService.currentLang === 'ar' ? 'rtl' : 'ltr'"
+  [attr.aria-label]="'BUNDLE_BUILDER.SECTION_TITLE' | translate"
+>
+  <div class="bc-hd">
+    <h2>{{ 'BUNDLE_BUILDER.SECTION_TITLE' | translate }}</h2>
+    <p>{{ 'BUNDLE_BUILDER.SECTION_SUBTITLE' | translate }}</p>
+  </div>
 
-    <!-- Bundle Cards Grid -->
-    <div class="bc-cards-grid">
-      <ng-container *ngFor="let b of bundles; trackBy: trackById">
-        <ng-container *ngTemplateOutlet="bundleCardTpl; context: { $implicit: b, isModalMode: false }"></ng-container>
-      </ng-container>
+  <!-- Skeleton State (same cream card + 3 arch shapes) -->
+  <div class="bc-bx bc-bx--skeleton" *ngIf="isLoading" aria-busy="true">
+    <div class="bc-sk-top">
+      <div class="bc-sk-pill bc-sk-shimmer"></div>
+      <div class="bc-sk-title bc-sk-shimmer"></div>
+      <div class="bc-sk-sub bc-sk-shimmer"></div>
     </div>
+    <div class="bc-row">
+      <div class="bc-slot-wrap"><div class="bc-slot bc-sk-shimmer"></div></div>
+      <div class="bc-op" aria-hidden="true"><i>+</i></div>
+      <div class="bc-slot-wrap"><div class="bc-slot bc-sk-shimmer"></div></div>
+      <div class="bc-op" aria-hidden="true"><i>+</i></div>
+      <div class="bc-slot-wrap"><div class="bc-slot g bc-sk-shimmer"></div></div>
+    </div>
+    <div class="bc-bar bc-sk-bar">
+      <div class="bc-sk-price bc-sk-shimmer"></div>
+      <div class="bc-sk-btn bc-sk-shimmer"></div>
+    </div>
+  </div>
+
+  <!-- Error State with Retry -->
+  <div class="bc-bx bc-bx--state" *ngIf="!isLoading && hasError" role="alert">
+    <p class="bc-state-msg">{{ 'BUNDLE_BUILDER.ERROR_LOAD' | translate }}</p>
+    <button type="button" class="bc-go" (click)="retryLoad()">
+      {{ 'BUNDLE_BUILDER.RETRY' | translate }}
+    </button>
+  </div>
+
+  <!-- Empty State -->
+  <div class="bc-bx bc-bx--state" *ngIf="!isLoading && !hasError && bundles.length === 0" role="status">
+    <p class="bc-state-msg">{{ 'BUNDLE_BUILDER.EMPTY' | translate }}</p>
+  </div>
+
+  <!-- Loaded Bundle Cards -->
+  <div class="bc-cards-stack" *ngIf="!isLoading && !hasError && bundles.length > 0">
+    <ng-container *ngFor="let b of bundles; trackBy: trackById">
+      <ng-container
+        *ngTemplateOutlet="bundleCardTpl; context: { $implicit: b, isModalMode: false }"
+      ></ng-container>
+    </ng-container>
   </div>
 </section>
 
-<!-- Skeleton while loading in section mode -->
-<section class="bc-section bc-section--skeleton" *ngIf="!modalBundle && isLoading" aria-busy="true">
-  <div class="bc-container">
-    <div class="bc-skeleton-header sk-shimmer"></div>
-    <div class="bc-skeleton-card sk-shimmer"></div>
-  </div>
-</section>
-
-<!-- ═════════════════════════════════════════════════════════════════════════
-     REUSABLE TEMPLATE: .bc-card (The 3-Slot Interactive Builder)
-     ═════════════════════════════════════════════════════════════════════════ -->
+<!-- ═══════════════════════════════════════════════════════════════════════
+     REUSABLE CREAM CARD TEMPLATE (.bc-bx)
+     ═══════════════════════════════════════════════════════════════════════ -->
 <ng-template #bundleCardTpl let-bundle let-isModalMode="isModalMode">
   <article
-    class="bc-card"
-    [class.bc-card--modal-mode]="isModalMode"
+    class="bc-bx"
+    [class.bc-bx--modal]="isModalMode"
     [attr.id]="'bundle-' + bundle._id"
   >
-
-    <!-- Badges -->
-    <div class="bc-card-badges" *ngIf="bundle.badgeText || bundle.discountPercentage > 0">
-      <span class="bundle-micro-pill bundle-micro-pill--tag">
-        <span class="micro-dot"></span>
-        <span>باقة مخصصة</span>
-      </span>
-      <span class="bundle-micro-pill bundle-micro-pill--discount" *ngIf="bundle.discountPercentage > 0">
-        وفر {{ bundle.discountPercentage }}%
-      </span>
-      <span class="bundle-micro-pill bundle-micro-pill--custom" *ngIf="bundle.badgeText">
-        {{ bundle.badgeText }}
-      </span>
+    <!-- Savings Sticker on Card Corner -->
+    <div class="bc-stk" *ngIf="getSavingsPercent(bundle) > 0" aria-hidden="true">
+      <small>{{ 'BUNDLE_BUILDER.SAVE_LABEL' | translate }}</small>
+      <b>{{ getSavingsPercent(bundle) }}%</b>
     </div>
 
-    <!-- Title & Subtitle -->
-    <div class="bc-card-header">
-      <div class="bc-card-subtext">YOUR BUNDLE • BUY 2 GET 1 FREE 🎁</div>
-      <h3 class="bc-card-title">{{ bundle.title }}</h3>
-      <p class="bc-card-desc" *ngIf="bundle.description">{{ bundle.description }}</p>
-      <!-- Pool size hint -->
-      <p class="bc-card-pool-hint">
-        <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
-        {{ getPaidProducts(bundle).length }} منتج مدفوع (120 قطعة) + {{ getGiftProducts(bundle).length }} خيار هدية (60 قطعة)
-      </p>
+    <!-- Header -->
+    <div class="bc-top">
+      <span class="bc-tg">{{ bundle.badgeText || ('BUNDLE_BUILDER.FEATURED_TAG' | translate) }}</span>
+      <h3 class="bc-title">{{ bundle.title }}</h3>
+      <p class="bc-desc" *ngIf="bundle.description">{{ bundle.description }}</p>
     </div>
 
-    <!-- == 3-Slot Row (Glassmorphic) ================================= -->
-    <div class="bc-slots" dir="rtl">
+    <!-- Live Status Line + 3-Segment Progress Bar -->
+    <div class="bc-st" aria-live="polite">{{ getStatusMessage(bundle._id) }}</div>
+    <div class="bc-pg" aria-hidden="true">
+      <i *ngFor="let idx of [0, 1, 2]">
+        <b [style.transform]="'scaleX(' + (getSlotProduct(bundle._id, idx) ? 1 : 0) + ')'"></b>
+      </i>
+    </div>
 
+    <!-- 3 Arch-Shaped Slots (Always side-by-side even at 320px) -->
+    <div class="bc-row">
       <ng-container *ngFor="let slotIdx of [0, 1, 2]">
+        <div class="bc-op" *ngIf="slotIdx > 0" aria-hidden="true"><i>+</i></div>
 
-        <!-- Glowing Divider (between slots) -->
-        <div class="bc-slot-plus" *ngIf="slotIdx > 0" aria-hidden="true">
-          <!-- slot 2 separator = gift icon instead of + -->
-          <ng-container *ngIf="slotIdx === 2; else plusIcon">
-            <span class="gift-divider-icon">🎁</span>
-          </ng-container>
-          <ng-template #plusIcon>
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-              <line x1="12" y1="5" x2="12" y2="19"/>
-              <line x1="5" y1="12" x2="19" y2="12"/>
-            </svg>
-          </ng-template>
-        </div>
-
-        <!-- Slot: Empty / Glassmorphic Selector -->
-        <div
-          class="bc-slot"
-          [class.bc-slot--glass-empty]="!getSlotProduct(bundle._id, slotIdx)"
-          [class.bc-slot--gift-empty]="!getSlotProduct(bundle._id, slotIdx) && isGiftSlot(slotIdx)"
-          *ngIf="!getSlotProduct(bundle._id, slotIdx)"
-        >
+        <div class="bc-slot-wrap" [attr.data-bundle-slot]="bundle._id + '-' + slotIdx">
           <button
-            class="bc-slot-pick-card"
-            [class.bc-slot-pick-card--gift]="isGiftSlot(slotIdx)"
             type="button"
-            (click)="openModalForSlot(bundle._id, slotIdx)"
-            [attr.aria-label]="slotAria[slotIdx] + ' لباقة ' + bundle.title"
+            class="bc-slot"
+            [class.g]="isGiftSlot(slotIdx)"
+            [class.on]="!!getSlotProduct(bundle._id, slotIdx)"
+            [class.locked]="isGiftSlot(slotIdx) && isGiftLocked(bundle._id)"
+            [class.rb]="isGiftSlot(slotIdx) && isGiftLocked(bundle._id)"
+            [style.--c]="getSlotProduct(bundle._id, slotIdx) ? getProductColor(getSlotProduct(bundle._id, slotIdx)!).accent : null"
+            [style.--t]="getSlotProduct(bundle._id, slotIdx) ? getProductColor(getSlotProduct(bundle._id, slotIdx)!).tint : null"
+            [attr.aria-label]="getSlotAriaLabel(bundle._id, slotIdx)"
             [attr.id]="'bundle-slot' + slotIdx + '-pick-' + bundle._id"
+            (click)="onSlotClick(bundle, slotIdx, $event)"
           >
-            <div class="slot-ambient-glow" [class.slot-ambient-glow--gift]="isGiftSlot(slotIdx)" aria-hidden="true"></div>
-            <div class="slot-glass-body">
-              <div class="slot-step-indicator">
-                <span class="step-label">{{ slotLabels[slotIdx] }}</span>
-                <span class="step-num" [class.step-num--gift]="isGiftSlot(slotIdx)">0{{ slotIdx + 1 }}</span>
-              </div>
-
-              <div class="slot-empty-icon-wrap">
-                <div class="slot-icon-circle" [class.slot-icon-circle--gift]="isGiftSlot(slotIdx)">
-                  <!-- Gift slot: gift icon | Paid slots: plus icon -->
-                  <ng-container *ngIf="isGiftSlot(slotIdx); else paidIcon">
-                    <span style="font-size:1.3rem;">🎁</span>
-                  </ng-container>
-                  <ng-template #paidIcon>
-                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none"
-                      stroke="currentColor" stroke-width="2.2"
-                      stroke-linecap="round" stroke-linejoin="round">
-                      <line x1="12" y1="5" x2="12" y2="19"/>
-                      <line x1="5" y1="12" x2="19" y2="12"/>
-                    </svg>
-                  </ng-template>
+            <div class="bc-in">
+              <!-- Filled Slot -->
+              <ng-container *ngIf="getSlotProduct(bundle._id, slotIdx) as p; else emptySlotTpl">
+                <div class="bc-bt-stage">
+                  <i class="bc-ped" aria-hidden="true"></i>
+                  <img
+                    class="bc-bt"
+                    [src]="formatMediaUrl(p.image)"
+                    [alt]="getPrimaryProductName(p)"
+                    width="265"
+                    height="440"
+                    loading="lazy"
+                    decoding="async"
+                    (error)="onProductImgError(p.image)"
+                  />
                 </div>
-              </div>
+                <div class="bc-lb">
+                  <b>{{ getPrimaryProductName(p) }}</b>
+                  <small>{{ 'BUNDLE_BUILDER.PACK_COUNT' | translate:{ count: getPackCount(p, slotIdx) } }}</small>
+                </div>
+                <span class="bc-fr" *ngIf="isGiftSlot(slotIdx)">{{ 'BUNDLE_BUILDER.FREE_BADGE' | translate }}</span>
+              </ng-container>
 
-              <div class="slot-empty-prompt">
-                <span class="prompt-main">{{ isGiftSlot(slotIdx) ? 'اختر هديتك المجانية' : 'اختر المنتج' }}</span>
-                <span class="prompt-sub">{{ isGiftSlot(slotIdx) ? '60 قطعة · مجاناً' : '120 قطعة' }}</span>
-              </div>
-            </div>
-          </button>
-        </div>
-
-        <!-- Slot: Filled / 3D Render Preview -->
-        <div
-          class="bc-slot bc-slot--glass-filled"
-          [class.bc-slot--gift-filled]="isGiftSlot(slotIdx)"
-          [class.bc-slot--check-anim]="isSlotCheckAnimating(bundle._id, slotIdx)"
-          *ngIf="getSlotProduct(bundle._id, slotIdx) as p"
-        >
-          <div
-            class="bc-slot-filled-card"
-            [class.bc-slot-filled-card--gift]="isGiftSlot(slotIdx)"
-            (click)="openModalForSlot(bundle._id, slotIdx)"
-            role="button"
-            [attr.aria-label]="'تغيير ' + slotLabels[slotIdx]"
-            tabindex="0"
-            (keydown.enter)="openModalForSlot(bundle._id, slotIdx)"
-          >
-            <div class="slot-ambient-glow slot-ambient-glow--active" aria-hidden="true"></div>
-            <div class="slot-glass-body">
-              <div class="slot-step-indicator slot-step-indicator--filled">
-                <span class="step-label">{{ slotLabels[slotIdx] }}</span>
-                <span class="step-check-icon">
-                  <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="20 6 9 17 4 12"/>
+              <!-- Empty Slot -->
+              <ng-template #emptySlotTpl>
+                <span class="bc-pl" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
+                    <path d="M12 5v14M5 12h14"/>
                   </svg>
                 </span>
-              </div>
-
-              <div class="slot-3d-img-stage">
-                <!-- NO floating gift tag here — info lives in slot-product-info below -->
-                <img
-                  class="slot-3d-img"
-                  [src]="formatMediaUrl(p.image)"
-                  [alt]="p.name"
-                  loading="lazy"
-                />
-                <!-- Checkmark overlay -->
-                <div class="bc-slot-check" [class.visible]="isSlotCheckAnimating(bundle._id, slotIdx)" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="26" height="26" fill="none"
-                    stroke="#fff" stroke-width="3"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="20 6 9 17 4 12"/>
-                  </svg>
+                <div class="bc-lb">
+                  <b>{{ getSlotEmptyTitle(bundle._id, slotIdx) }}</b>
+                  <small>{{ getSlotEmptySub(bundle, slotIdx) }}</small>
                 </div>
-              </div>
-
-              <div class="slot-product-info">
-                <h4 class="slot-product-name">{{ p.name }}</h4>
-                <!-- Single secondary line: size for paid, "60 قطعة · مجاناً" for gift -->
-                <p class="slot-product-meta" [class.slot-product-meta--gift]="isGiftSlot(slotIdx)">
-                  <ng-container *ngIf="isGiftSlot(slotIdx); else paidMeta">60 قطعة · <span class="meta-free">مجاناً</span></ng-container>
-                  <ng-template #paidMeta>120 قطعة</ng-template>
-                </p>
-                <div class="slot-change-pill" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5">
-                    <path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>
-                  </svg>
-                  <span>تغيير</span>
-                </div>
-              </div>
+              </ng-template>
             </div>
-          </div>
-        </div>
 
+            <!-- Orange Ribbon + SVG Bow on Gift Slot -->
+            <div class="bc-rib" *ngIf="isGiftSlot(slotIdx)" aria-hidden="true">
+              <i class="bc-rib-v"></i>
+              <i class="bc-rib-hz"></i>
+              <svg class="bc-bow" viewBox="0 0 90 56">
+                <path d="M45 30C30 4 4 8 6 26c2 16 24 8 39 4z" fill="#d94f08"/>
+                <path d="M45 30C60 4 86 8 84 26c-2 16-24 8-39 4z" fill="#d94f08"/>
+                <path d="M45 30C34 12 16 14 15 24c1 9 16 5 30 6z" fill="#ff8a3d"/>
+                <path d="M45 30C56 12 74 14 75 24c-1 9-16 5-30 6z" fill="#ff8a3d"/>
+                <path d="M40 34l-8 20 11-6zM50 34l8 20-11-6z" fill="#c64405"/>
+                <rect x="36" y="22" width="18" height="16" rx="6" fill="#ff7a28"/>
+              </svg>
+            </div>
+          </button>
+
+          <!-- Remove (×) Sibling Button (Accessible >=44px touch target) -->
+          <button
+            type="button"
+            class="bc-x"
+            *ngIf="getSlotProduct(bundle._id, slotIdx) as p"
+            [attr.aria-label]="'BUNDLE_BUILDER.REMOVE_ITEM_ARIA' | translate:{ name: getPrimaryProductName(p) }"
+            (click)="removeSlot(bundle, slotIdx, $event)"
+          >
+            <span aria-hidden="true">×</span>
+          </button>
+        </div>
       </ng-container>
-
-    </div><!-- /.bc-slots -->
-
-    <!-- == Unified Floating Capsule (Glassmorphism Pill) =========== -->
-    <div class="bundle-action-capsule">
-      
-      <!-- Left Side: Price Breakdown -->
-      <div class="capsule-price-block">
-        <div class="capsule-price-row">
-          <span class="capsule-price-strikethrough" *ngIf="bundle.originalPrice > bundle.bundlePrice">
-            {{ bundle.originalPrice | number }} ج.م
-          </span>
-          <span class="capsule-price-final">
-            {{ bundle.bundlePrice | number }}
-            <small class="capsule-price-currency">ج.م</small>
-          </span>
-        </div>
-        <!-- Dynamic savings: bundle discount + gift value -->
-        <span class="capsule-savings-pill" *ngIf="allSlotsSelected(bundle._id)">
-          وفر {{ getFullSavings(bundle) | number }} ج.م (شامل الهدية 🎁)
-        </span>
-        <span class="capsule-savings-pill" *ngIf="!allSlotsSelected(bundle._id) && bundle.originalPrice > bundle.bundlePrice">
-          وفر {{ (bundle.originalPrice - bundle.bundlePrice) | number }} ج.م + هدية مجانية 60 قطعة
-        </span>
-      </div>
-
-      <!-- Right Side: CTA Button -->
-      <div class="capsule-action-block">
-        <button
-          class="capsule-cta-btn"
-          type="button"
-          [class.is-ready]="allSlotsSelected(bundle._id)"
-          [class.is-loading]="isAddingBundle(bundle._id)"
-          [disabled]="!allSlotsSelected(bundle._id) || isAddingBundle(bundle._id)"
-          (click)="addBundleToCart(bundle, $event)"
-          [attr.id]="'bundle-add-cart-' + bundle._id"
-          [attr.aria-label]="'أضف الباقة للسلة: ' + bundle.title"
-        >
-          <svg
-            *ngIf="!isAddingBundle(bundle._id)"
-            viewBox="0 0 24 24" width="18" height="18" fill="none"
-            stroke="currentColor" stroke-width="2.2"
-            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
-            <line x1="3" y1="6" x2="21" y2="6"/>
-            <path d="M16 10a4 4 0 0 1-8 0"/>
-          </svg>
-          <span *ngIf="!allSlotsSelected(bundle._id) && !isAddingBundle(bundle._id)">
-            اختر منتجين (120) + هديتك (60) لتفعيل الباقة
-          </span>
-          <span *ngIf="allSlotsSelected(bundle._id) && !isAddingBundle(bundle._id)">
-            أضف الباقة للسلة 🎁
-          </span>
-          <span *ngIf="isAddingBundle(bundle._id)">
-            تمت الإضافة بنجاح ✓
-          </span>
-        </button>
-      </div>
     </div>
 
-    <!-- == Product Selection Modal ======================================== -->
-    <div
-      class="bc-modal-backdrop"
-      *ngIf="isModalOpen(bundle._id)"
-      (click)="onBackdropClick(bundle._id, $event)"
-      role="dialog"
-      [attr.aria-label]="getActiveSlotLabel(bundle._id) + ' لباقة ' + bundle.title"
-      aria-modal="true"
-    >
-      <div class="bc-modal" [class.bc-modal--gift]="isGiftSlot(getActiveSlotIdx(bundle._id))">
-        <!-- Modal Header -->
-        <div class="bc-modal-header">
-          <div class="bc-modal-header-text">
-            <h4 class="bc-modal-title" [class.bc-modal-title--gift]="isGiftSlot(getActiveSlotIdx(bundle._id))">
-              {{ getActiveSlotLabel(bundle._id) }}
-            </h4>
-            <p class="bc-modal-subtitle" *ngIf="!isGiftSlot(getActiveSlotIdx(bundle._id))">
-              اختر منتجًا من قائمة الـ 120 قطعة ليكمل باقتك
-            </p>
-            <p class="bc-modal-subtitle bc-modal-subtitle--gift" *ngIf="isGiftSlot(getActiveSlotIdx(bundle._id))">
-              🎉 هدية مجانية بالكامل (60 قطعة) من Vitatrix — اختر ما يناسبك
-            </p>
-          </div>
-          <button
-            class="bc-modal-close"
-            type="button"
-            (click)="closeModalForSlot(bundle._id)"
-            aria-label="إغلاق نافذة الاختيار"
-          >
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none"
-              stroke="currentColor" stroke-width="2.5"
-              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <line x1="18" y1="6" x2="6" y2="18"/>
-              <line x1="6" y1="6" x2="18" y2="18"/>
-            </svg>
-          </button>
-        </div>
+    <!-- Price Bar & CTA -->
+    <div class="bc-bar">
+      <div class="bc-pr">
+        <span class="bc-n">
+          {{ formatNumber(getBundlePrice(bundle)) }}
+          <small>{{ 'COMMON.CURRENCY' | translate }}</small>
+        </span>
+        <s *ngIf="getCompareAtPrice(bundle) > getBundlePrice(bundle)">
+          {{ formatNumber(getCompareAtPrice(bundle)) }} {{ 'COMMON.CURRENCY' | translate }}
+        </s>
+        <em *ngIf="getSavingsAmount(bundle) > 0">
+          {{ 'BUNDLE_BUILDER.YOU_SAVED' | translate:{ amount: formatNumber(getSavingsAmount(bundle)), currency: ('COMMON.CURRENCY' | translate) } }}
+        </em>
+      </div>
 
-        <!-- Products Grid — filtered per slot type -->
-        <div class="bc-modal-grid" dir="rtl">
-          <button
-            class="bc-modal-product"
-            [class.bc-modal-product--gift]="isGiftSlot(getActiveSlotIdx(bundle._id))"
-            type="button"
-            *ngFor="let product of getProductsForSlot(bundle, getActiveSlotIdx(bundle._id)); trackBy: trackByProductId"
-            [class.bc-modal-product--selected]="getSlotProduct(bundle._id, getActiveSlotIdx(bundle._id))?._id === product._id"
-            (click)="selectProductForSlot(bundle, product)"
-            [attr.id]="'bundle-option-' + bundle._id + '-' + product._id"
-            [attr.aria-label]="'اختر: ' + product.name"
-          >
-            <div class="bc-modal-product-img-wrap">
-              <img
-                class="bc-modal-product-img"
-                [src]="formatMediaUrl(product.image)"
-                [alt]="product.name"
-                loading="lazy"
-              />
-              <!-- Selected checkmark -->
-              <div
-                class="bc-modal-product-check"
-                *ngIf="getSlotProduct(bundle._id, getActiveSlotIdx(bundle._id))?._id === product._id"
-                aria-hidden="true"
-              >
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none"
-                  stroke="#fff" stroke-width="3"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="20 6 9 17 4 12"/>
-                </svg>
-              </div>
-            </div>
-            <p class="bc-modal-product-name">{{ product.name }}</p>
-
-            <!-- Price display — gift slot shows strikethrough + "مجاناً" -->
-            <ng-container *ngIf="isGiftSlot(getActiveSlotIdx(bundle._id)); else paidPrice">
-              <p class="bc-modal-product-price bc-modal-product-price--gift" *ngIf="product.variants?.[0]?.price">
-                <span class="price-strikethrough">{{ product.variants[0].price | number }} ج.م</span>
-                <span class="price-free">مجاناً</span>
-              </p>
-            </ng-container>
-            <ng-template #paidPrice>
-              <p class="bc-modal-product-price" *ngIf="product.variants?.[0]?.price">
-                120 قطعة — {{ product.variants[0].price | number }} ج.م
-              </p>
-            </ng-template>
-          </button>
-        </div>
-      </div><!-- /.bc-modal -->
-    </div><!-- /.bc-modal-backdrop -->
-
+      <button
+        type="button"
+        class="bc-go"
+        [attr.id]="'bundle-add-cart-' + bundle._id"
+        [disabled]="!allSlotsSelected(bundle._id) || isAddingBundle(bundle._id)"
+        (click)="addBundleToCart(bundle, $event)"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 8h12l-1 12H7L6 8z"/>
+          <path d="M9 8a3 3 0 0 1 6 0"/>
+        </svg>
+        <span *ngIf="isAddedSuccess(bundle._id)">{{ 'BUNDLE_BUILDER.CTA_ADDED' | translate }}</span>
+        <span *ngIf="!isAddedSuccess(bundle._id) && isAddingBundle(bundle._id)">{{ 'BUNDLE_BUILDER.CTA_ADDING' | translate }}</span>
+        <span *ngIf="!isAddedSuccess(bundle._id) && !isAddingBundle(bundle._id) && allSlotsSelected(bundle._id)">{{ 'BUNDLE_BUILDER.CTA_READY' | translate }}</span>
+        <span *ngIf="!isAddedSuccess(bundle._id) && !isAddingBundle(bundle._id) && !allSlotsSelected(bundle._id)">{{ 'BUNDLE_BUILDER.CTA_DISABLED' | translate }}</span>
+      </button>
+    </div>
   </article>
 </ng-template>
 
+<!-- ═══════════════════════════════════════════════════════════════════════
+     PRODUCT PICKER DIALOG (Portal-safe for Swiper / Transforms)
+     ═══════════════════════════════════════════════════════════════════════ -->
+<div #pickerHost class="bc-picker-host">
+  <ng-container *ngFor="let bundle of bundles; trackBy: trackById">
+    <div
+      #pickerOverlay
+      class="bc-ov"
+      *ngIf="isModalOpen(bundle._id)"
+      (click)="onBackdropClick(bundle._id, $event)"
+      [attr.dir]="languageService.currentLang === 'ar' ? 'rtl' : 'ltr'"
+    >
+      <div
+        #pickerPanel
+        class="bc-pn"
+        role="dialog"
+        aria-modal="true"
+        [attr.aria-labelledby]="'picker-title-' + bundle._id"
+      >
+        <button
+          #pickerCloseBtn
+          type="button"
+          class="bc-cl"
+          (click)="closeModalForSlot(bundle._id)"
+          [attr.aria-label]="'BUNDLE_BUILDER.CLOSE_MODAL_ARIA' | translate"
+        >
+          <span aria-hidden="true">×</span>
+        </button>
+
+        <h4 [id]="'picker-title-' + bundle._id">{{ getPickerTitle(bundle._id) }}</h4>
+        <p class="bc-pn-sub">{{ getPickerSubtitle(bundle, bundle._id) }}</p>
+
+        <div
+          class="bc-gd-empty"
+          *ngIf="getProductsForSlot(bundle, getActiveSlotIdx(bundle._id)).length === 0"
+          role="status"
+        >
+          {{ 'BUNDLE_BUILDER.EMPTY_PRODUCTS' | translate }}
+        </div>
+
+        <div class="bc-gd" *ngIf="getProductsForSlot(bundle, getActiveSlotIdx(bundle._id)).length > 0">
+          <button
+            type="button"
+            class="bc-pc"
+            *ngFor="let product of getProductsForSlot(bundle, getActiveSlotIdx(bundle._id)); trackBy: trackByProductId"
+            [class.sl]="getSlotProduct(bundle._id, getActiveSlotIdx(bundle._id))?._id === product._id"
+            [class.is-oos]="isProductOutOfStock(product, getActiveSlotIdx(bundle._id))"
+            [disabled]="isProductOutOfStock(product, getActiveSlotIdx(bundle._id))"
+            [style.--c]="getProductColor(product).accent"
+            [style.--t]="getProductColor(product).tint"
+            [attr.id]="'bundle-option-' + bundle._id + '-' + product._id"
+            (click)="selectProductForSlot(bundle, product, $event)"
+          >
+            <span class="bc-ck" aria-hidden="true">✓</span>
+            <span
+              class="bc-oos-badge"
+              *ngIf="isProductOutOfStock(product, getActiveSlotIdx(bundle._id))"
+            >
+              {{ 'BUNDLE_BUILDER.OUT_OF_STOCK' | translate }}
+            </span>
+
+            <div class="bc-arch">
+              <img
+                [src]="formatMediaUrl(product.image)"
+                [alt]="getPrimaryProductName(product)"
+                width="265"
+                height="440"
+                loading="lazy"
+                decoding="async"
+                (error)="onProductImgError(product.image)"
+              />
+            </div>
+
+            <b>{{ getPrimaryProductName(product) }}</b>
+            <small *ngIf="getSecondaryProductName(product) as secName">{{ secName }}</small>
+
+            <em *ngIf="isGiftSlot(getActiveSlotIdx(bundle._id))">
+              {{ 'BUNDLE_BUILDER.PACK_COUNT_FREE' | translate:{ count: getPackCount(product, 2) } }}
+            </em>
+            <em *ngIf="!isGiftSlot(getActiveSlotIdx(bundle._id))">
+              {{ 'BUNDLE_BUILDER.PACK_COUNT' | translate:{ count: getPackCount(product, getActiveSlotIdx(bundle._id)) } }}
+              <ng-container *ngIf="getVariantPrice(product, getActiveSlotIdx(bundle._id)) > 0">
+                — {{ formatNumber(getVariantPrice(product, getActiveSlotIdx(bundle._id))) }} {{ 'COMMON.CURRENCY' | translate }}
+              </ng-container>
+            </em>
+          </button>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>
