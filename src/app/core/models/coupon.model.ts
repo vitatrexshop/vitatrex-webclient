@@ -12,44 +12,46 @@ export interface Coupon {
   usageCount: number;
   expiryDate: string; // ISO string
   isActive: boolean;
+  allowWithOffers?: boolean;
   description?: string;
   createdAt: string;
   updatedAt: string;
 }
 
-// ─── Apply Coupon ──────────────────────────────────────────────────────────────
-
-/** A minimal cart item sent to the apply endpoint */
 export interface CouponCartItem {
-  price: number;     // unit price (selectedVariant.price)
+  price: number;
   quantity: number;
   name: string;
+  isOffer?: boolean;
+  isBundle?: boolean;
+  itemType?: 'PRODUCT' | 'OFFER';
 }
 
 export interface ApplyCouponRequest {
   code: string;
   cartItems: CouponCartItem[];
+  hasOffers?: boolean;
 }
 
 export interface ApplyCouponResponse {
   success: boolean;
   appliedCouponCode: string;
+  allowWithOffers?: boolean;
   subtotal: number;
   lowestItemPrice: number;
   discountAmount: number;
   grandTotal: number;
 }
 
-// ─── Admin CRUD ────────────────────────────────────────────────────────────────
-
 export interface CreateCouponRequest {
-  code?: string;          // If omitted, backend auto-generates
+  code?: string;
   discountType: DiscountType;
   discountValue: number;
   minCartValue?: number;
   usageLimit?: number;
-  expiryDate: string;     // ISO date string
+  expiryDate: string;
   isActive?: boolean;
+  allowWithOffers?: boolean;
   description?: string;
 }
 

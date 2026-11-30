@@ -5,6 +5,7 @@ import {
   Component,
   ElementRef,
   Inject,
+  OnDestroy,
   OnInit,
   PLATFORM_ID,
   ViewChild,
@@ -13,7 +14,8 @@ import {
 import { isPlatformBrowser } from '@angular/common';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { take } from 'rxjs/operators';
+import { Subject } from 'rxjs';
+import { take, takeUntil } from 'rxjs/operators';
 import { TranslateService } from '@ngx-translate/core';
 import { gsap } from 'gsap';
 import { CartService } from '../../core/services/cart.service';
@@ -36,7 +38,7 @@ import { environment } from '../../../environments/environment';
   styleUrls: ['./checkout.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class CheckoutComponent implements OnInit, AfterViewInit {
+export class CheckoutComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // ── ViewChild refs for truck animation ─────────────────────────────────────
   @ViewChild('truckBtn') truckBtnEl?: ElementRef<HTMLButtonElement>;
@@ -72,11 +74,12 @@ export class CheckoutComponent implements OnInit, AfterViewInit {
 
   governorates: GovernorateOption[] = [];
 
-  // ── Coupon State ──────────────────────────────────────────────────────────
   couponCode = '';
   appliedCoupon: ApplyCouponResponse | null = null;
   couponError: string | null = null;
+  couponNotice: string | null = null;
   isApplyingCoupon = false;
+  private readonly destroy$ = new Subject<void>();
 
   shippingThreshold = 500;
   isFreeShippingEnabled = true;
@@ -108,9 +111,14 @@ export class CheckoutComponent implements OnInit, AfterViewInit {
     return this.selectedGovernorateOption?.deliveryTimeHours ?? null;
   }
 
-  /** Discount amount from applied coupon (0 if none) */
+  get hasOffersInCart(): boolean {
+    return this.cartItems.some((item) => Boolean(item.isOffer || item.isBundle));
+  }
+
   get couponDiscount(): number {
-    return this.appliedCoupon ? this.appliedCoupon.discountAmount : 0;
+    if (!this.appliedCoupon) return 0;
+    if (this.appliedCoupon.allowWithOffers === false && this.hasOffersInCart) return 0;
+    return this.appliedCoupon.discountAmount;
   }
 
   /** Final order total = subtotal + shipping - coupon discount */
@@ -218,15 +226,37 @@ export class CheckoutComponent implements OnInit, AfterViewInit {
       },
     });
 
-    this.cartService.cartItems$.pipe(take(1)).subscribe((items) => {
+    this.cartService.cartItems$.pipe(takeUntil(this.destroy$)).subscribe((items) => {
       this.cartItems = items;
       this.cartTotal = items.reduce((sum, i) => sum + i.itemTotal, 0);
-      if (!items || items.length === 0) {
+      if (!this.isSubmitting && !this.orderPlacedSuccess && (!items || items.length === 0)) {
         this.toastService.show('سلة التسوق فارغة، يرجى إضافة منتجات أولاً', 'info');
         this.router.navigate(['/shop']);
       }
       this.cdr.markForCheck();
     });
+
+    this.couponService.appliedCoupon$.pipe(takeUntil(this.destroy$)).subscribe((coupon) => {
+      this.appliedCoupon = coupon;
+      if (coupon) {
+        this.couponCode = coupon.appliedCouponCode;
+        this.couponError = null;
+      }
+      this.cdr.markForCheck();
+    });
+
+    this.couponService.removalNotice$.pipe(takeUntil(this.destroy$)).subscribe((notice) => {
+      this.couponNotice = notice;
+      if (notice) {
+        this.couponCode = '';
+      }
+      this.cdr.markForCheck();
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   // ── Phone Normalization Helper ────────────────────────────────────────────
@@ -256,6 +286,8 @@ export class CheckoutComponent implements OnInit, AfterViewInit {
 
     this.isApplyingCoupon = true;
     this.couponError = null;
+    this.couponNotice = null;
+    this.couponService.clearRemovalNotice();
     this.cdr.markForCheck();
 
     const cartItemsPayload = this.cartItems.map((item) => ({
@@ -270,38 +302,45 @@ export class CheckoutComponent implements OnInit, AfterViewInit {
         : item.isBundle && item.bundleMeta
         ? item.bundleMeta.bundleTitle
         : (item.product?.name ?? 'Product'),
+      isOffer: Boolean(item.isOffer),
+      isBundle: Boolean(item.isBundle),
     }));
 
-    this.couponService.applyCoupon({ code, cartItems: cartItemsPayload }).subscribe({
-      next: (result) => {
-        this.appliedCoupon = result;
-        this.isApplyingCoupon = false;
-        this.couponError = null;
-        this.toastService.show(`تم تطبيق كوبون "${result.appliedCouponCode}" — خصم ${result.discountAmount} جنيه`, 'success');
-        this.cdr.markForCheck();
-      },
-      error: (err) => {
-        this.appliedCoupon = null;
-        this.isApplyingCoupon = false;
-        const serverMsg = err?.error?.message;
-        if (serverMsg && typeof serverMsg === 'string' && !serverMsg.toLowerCase().includes('cors') && !serverMsg.toLowerCase().includes('internal server')) {
-          this.couponError = serverMsg;
-        } else if (err?.status === 404) {
-          this.couponError = 'كود الخصم غير صحيح أو منتهي الصلاحية.';
-        } else if (err?.status === 400) {
-          this.couponError = serverMsg || 'لا يمكن تطبيق هذا الكوبون على المنتجات الحالية.';
-        } else {
-          this.couponError = 'تعذّر تطبيق كود الخصم، يرجى المحاولة مرة أخرى.';
-        }
-        this.cdr.markForCheck();
-      },
-    });
+    this.couponService
+      .applyCoupon({ code, cartItems: cartItemsPayload, hasOffers: this.hasOffersInCart })
+      .subscribe({
+        next: (result) => {
+          this.appliedCoupon = result;
+          this.isApplyingCoupon = false;
+          this.couponError = null;
+          this.toastService.show(`تم تطبيق كوبون "${result.appliedCouponCode}" — خصم ${result.discountAmount} جنيه`, 'success');
+          this.cdr.markForCheck();
+        },
+        error: (err) => {
+          this.couponService.clearAppliedCoupon(false);
+          this.appliedCoupon = null;
+          this.isApplyingCoupon = false;
+          const serverMsg = err?.error?.message;
+          if (serverMsg && typeof serverMsg === 'string' && !serverMsg.toLowerCase().includes('cors') && !serverMsg.toLowerCase().includes('internal server')) {
+            this.couponError = serverMsg;
+          } else if (err?.status === 404) {
+            this.couponError = 'كود الخصم غير صحيح أو منتهي الصلاحية.';
+          } else if (err?.status === 400) {
+            this.couponError = serverMsg || 'لا يمكن تطبيق هذا الكوبون على المنتجات الحالية.';
+          } else {
+            this.couponError = 'تعذّر تطبيق كود الخصم، يرجى المحاولة مرة أخرى.';
+          }
+          this.cdr.markForCheck();
+        },
+      });
   }
 
   removeCoupon(): void {
+    this.couponService.clearAppliedCoupon();
     this.appliedCoupon = null;
     this.couponCode = '';
     this.couponError = null;
+    this.couponNotice = null;
     this.cdr.markForCheck();
   }
 
@@ -586,7 +625,11 @@ export class CheckoutComponent implements OnInit, AfterViewInit {
     const phone = this.normalizePhone(rawPhone);
     const { name, governorate, addressDetails, paymentMethod } = this.form.value;
 
-    // Check if cart contains a bundle order (2 paid 120-count + 1 gift 60-count)
+    const activeCoupon =
+      this.appliedCoupon && !(this.appliedCoupon.allowWithOffers === false && this.hasOffersInCart)
+        ? this.appliedCoupon
+        : null;
+
     const bundleItem = this.cartItems.find((i) => i.isBundle && i.bundleMeta);
     if (bundleItem && bundleItem.bundleMeta) {
       const bundlePayload: BundleOrderPayload = {
@@ -601,12 +644,14 @@ export class CheckoutComponent implements OnInit, AfterViewInit {
           address: addressDetails.trim(),
         },
         paymentMethod,
-        couponCode: this.appliedCoupon ? this.appliedCoupon.appliedCouponCode : null,
+        couponCode: activeCoupon ? activeCoupon.appliedCouponCode : null,
       };
 
       this.orderService.submitBundleOrder(bundlePayload).subscribe({
         next: (orderData: CreateOrderData) => {
+          this.orderPlacedSuccess = true;
           this.cartService.clearCart();
+          this.couponService.clearAppliedCoupon();
           try {
             if (orderData.trackingUrl) {
               const url = new URL(orderData.trackingUrl);
@@ -661,15 +706,18 @@ export class CheckoutComponent implements OnInit, AfterViewInit {
         ];
       }),
       paymentMethod,
-      ...(this.appliedCoupon && {
-        couponCode: this.appliedCoupon.appliedCouponCode,
-        discountAmount: this.appliedCoupon.discountAmount,
+      hasOffers: this.hasOffersInCart,
+      ...(activeCoupon && {
+        couponCode: activeCoupon.appliedCouponCode,
+        discountAmount: activeCoupon.discountAmount,
       }),
     };
 
     this.orderService.submitGuestOrder(payload).subscribe({
       next: (orderData: CreateOrderData) => {
+        this.orderPlacedSuccess = true;
         this.cartService.clearCart();
+        this.couponService.clearAppliedCoupon();
         try {
           if (orderData.trackingUrl) {
             const url = new URL(orderData.trackingUrl);

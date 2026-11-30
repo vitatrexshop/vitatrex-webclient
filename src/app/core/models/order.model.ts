@@ -88,10 +88,9 @@ export interface OrderInput {
   customer: CustomerInfo;
   items: OrderItemInput[];
   paymentMethod: PaymentMethod;
-  /** Applied coupon code (if any) */
   couponCode?: string;
-  /** Pre-calculated discount amount confirmed by the coupon service */
   discountAmount?: number;
+  hasOffers?: boolean;
 }
 
 /**
