@@ -58,6 +58,12 @@
   *, *::before, *::after {
     box-sizing: border-box;
   }
+
+  // All interactive controls inside this section: no tap delay, standard cursor
+  button {
+    touch-action: manipulation;
+    cursor: pointer;
+  }
 }
 
 .bc-embedded-wrap {
@@ -68,6 +74,11 @@
 
   *, *::before, *::after {
     box-sizing: border-box;
+  }
+
+  button {
+    touch-action: manipulation;
+    cursor: pointer;
   }
 }
 
@@ -250,6 +261,9 @@
   margin-block: clamp(18px, 3vw, 30px) 0;
   margin-inline: auto;
   width: 100%;
+  // Promote the row to its own compositing layer so slot transforms don't
+  // repaint surrounding content.
+  transform: translateZ(0);
 }
 
 .bc-op {
@@ -283,6 +297,8 @@
   min-width: 0;
   max-width: 262px;
   aspect-ratio: 3 / 4;
+  // Isolate layout & paint so adjacent slots don't invalidate each other.
+  contain: layout style paint;
 
   @media (max-width: 480px) {
     aspect-ratio: 3 / 4.4;
@@ -304,6 +320,11 @@
   overflow: hidden;
   transition: border-color 0.25s ease, box-shadow 0.25s ease;
   -webkit-tap-highlight-color: transparent;
+  // Eliminate the 300 ms tap-delay on mobile.
+  touch-action: manipulation;
+  // Promote to GPU layer; `will-change` is set by GSAP during animation
+  // and cleared on completion — we just guarantee an initial stacking context.
+  transform: translateZ(0);
 
   @media (max-width: 640px) {
     border-width: 1.5px;
@@ -646,6 +667,7 @@
   background: linear-gradient(135deg, var(--bundle-orange-2), var(--bundle-orange));
   box-shadow: 0 14px 28px -10px rgba(242, 106, 27, 0.85);
   cursor: pointer;
+  touch-action: manipulation;
   transition: transform 0.2s ease, background 0.3s ease, color 0.3s ease;
 
   @media (max-width: 600px) {
@@ -713,6 +735,9 @@
   backdrop-filter: blur(6px);
   font-family: var(--bundle-font);
   color: var(--bundle-ink);
+  // Promote overlay to its own compositing layer so the blur/opacity
+  // transition doesn't trigger a full-page repaint on mobile.
+  transform: translateZ(0);
 
   *, *::before, *::after {
     box-sizing: border-box;
@@ -730,6 +755,10 @@
   max-height: calc(100dvh - 32px);
   max-height: calc(100svh - 32px);
   overflow-y: auto;
+  // Momentum (rubber-band) scrolling on iOS Safari.
+  -webkit-overflow-scrolling: touch;
+  // Prevent scroll-chaining to the page while swiping inside the panel.
+  overscroll-behavior: contain;
   background: var(--bundle-cream);
   color: var(--bundle-ink);
   border-radius: 30px;
@@ -804,6 +833,7 @@
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: clamp(8px, 2vw, 18px);
   margin-block-start: clamp(16px, 2.4vw, 24px);
+  overscroll-behavior-y: contain;
 
   @media (min-width: 641px) {
     grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
@@ -824,6 +854,8 @@
   flex-direction: column;
   align-items: center;
   transition: border-color 0.25s ease, background 0.25s ease, transform 0.25s ease;
+  // Eliminate 300ms tap delay on mobile for product cards.
+  touch-action: manipulation;
 
   @media (hover: hover) {
     &:hover:not(:disabled) {

@@ -731,10 +731,16 @@ export class BundleCardComponent implements OnInit, OnChanges, AfterViewInit, On
     if (this.canAnimate() && this.gsapLib && ovEl && this.pickerPanel?.nativeElement) {
       const gsap = this.gsapLib;
       const pn = this.pickerPanel.nativeElement;
+      const isMobile = this.isBrowser && window.innerWidth < 768;
       const tl = gsap.timeline({ onComplete: finishClose });
       this.closingModalTween = tl;
-      tl.to(pn, { y: 26, opacity: 0, duration: 0.18, ease: 'power2.in' }, 0)
-        .to(ovEl, { opacity: 0, duration: 0.2, ease: 'power2.in' }, 0);
+      if (isMobile) {
+        tl.to(pn, { y: 40, opacity: 0, duration: 0.15, ease: 'power2.in' }, 0)
+          .to(ovEl, { opacity: 0, duration: 0.15, ease: 'power2.in' }, 0);
+      } else {
+        tl.to(pn, { y: 26, opacity: 0, duration: 0.18, ease: 'power2.in' }, 0)
+          .to(ovEl, { opacity: 0, duration: 0.2, ease: 'power2.in' }, 0);
+      }
       this.trackTween(tl);
     } else {
       finishClose();
@@ -779,6 +785,7 @@ export class BundleCardComponent implements OnInit, OnChanges, AfterViewInit, On
 
     const btnEl = event.currentTarget as HTMLElement | null;
     const imgEl = btnEl?.querySelector<HTMLImageElement>('img');
+    // Capture the from-rect before we close the modal and the DOM changes.
     const fromRect = imgEl ? imgEl.getBoundingClientRect() : null;
 
     const prevUnlocked = !this.isGiftLocked(bundleId);
@@ -799,18 +806,24 @@ export class BundleCardComponent implements OnInit, OnChanges, AfterViewInit, On
     const nowDone = this.allSlotsSelected(bundleId);
 
     if (this.isBrowser) {
+      // Double RAF: first frame lets Angular finish CD + scroll-lock removal;
+      // second frame guarantees the slot image has painted so getBoundingClientRect
+      // is accurate. This prevents the FLIP clone from jumping on slow/mid-range
+      // devices.
       requestAnimationFrame(() => {
-        if (fromRect && fromRect.width > 0) {
-          this.animateBottleFlip(bundleId, slotIdx, product, fromRect);
-        }
-        if (!prevUnlocked && nowUnlocked) {
-          this.wasGiftUnlocked.set(bundleId, true);
-          this.animateGiftRibbon(bundleId, true);
-        }
-        if (!prevDone && nowDone) {
-          this.wasCompleted.set(bundleId, true);
-          this.animateCompletionCelebration(bundleId);
-        }
+        requestAnimationFrame(() => {
+          if (fromRect && fromRect.width > 0) {
+            this.animateBottleFlip(bundleId, slotIdx, product, fromRect);
+          }
+          if (!prevUnlocked && nowUnlocked) {
+            this.wasGiftUnlocked.set(bundleId, true);
+            this.animateGiftRibbon(bundleId, true);
+          }
+          if (!prevDone && nowDone) {
+            this.wasCompleted.set(bundleId, true);
+            this.animateCompletionCelebration(bundleId);
+          }
+        });
       });
     }
   }
@@ -1105,6 +1118,7 @@ export class BundleCardComponent implements OnInit, OnChanges, AfterViewInit, On
       if (!ov || !pn) return;
 
       const cards = pn.querySelectorAll<HTMLElement>('.bc-pc');
+      const isMobile = this.isBrowser && window.innerWidth < 768;
       pn.style.willChange = 'transform, opacity';
 
       this.ngZone.runOutsideAngular(() => {
@@ -1113,10 +1127,21 @@ export class BundleCardComponent implements OnInit, OnChanges, AfterViewInit, On
             pn.style.willChange = '';
           },
         });
-        tl.fromTo(ov, { opacity: 0 }, { opacity: 1, duration: 0.25, ease: 'power2.out' }, 0)
-          .fromTo(pn, { y: 42, scale: 0.97, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.45, ease: 'expo.out' }, 0);
-        if (cards.length) {
-          tl.fromTo(cards, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.42, stagger: 0.055, ease: 'power3.out' }, 0.1);
+
+        // On mobile use a faster, simpler slide-up (bottom-sheet feel) with
+        // less stagger so the grid appears nearly instantly.
+        if (isMobile) {
+          tl.fromTo(ov, { opacity: 0 }, { opacity: 1, duration: 0.18, ease: 'power2.out' }, 0)
+            .fromTo(pn, { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: 'expo.out' }, 0);
+          if (cards.length) {
+            tl.fromTo(cards, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.28, stagger: 0.03, ease: 'power2.out' }, 0.08);
+          }
+        } else {
+          tl.fromTo(ov, { opacity: 0 }, { opacity: 1, duration: 0.25, ease: 'power2.out' }, 0)
+            .fromTo(pn, { y: 42, scale: 0.97, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.45, ease: 'expo.out' }, 0);
+          if (cards.length) {
+            tl.fromTo(cards, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.42, stagger: 0.055, ease: 'power3.out' }, 0.1);
+          }
         }
         this.trackTween(tl);
       });
@@ -1125,6 +1150,33 @@ export class BundleCardComponent implements OnInit, OnChanges, AfterViewInit, On
 
   private animateBottleFlip(bundleId: string, slotIdx: number, product: Product, fromRect: DOMRect): void {
     if (!this.canAnimate()) return;
+
+    // On very low-end devices (≤2 cores) skip the FLIP entirely — the pop
+    // animation still plays which feels responsive without the GPU pressure.
+    const cores = typeof navigator !== 'undefined' ? (navigator.hardwareConcurrency ?? 4) : 4;
+    const isMobile = this.isBrowser && window.innerWidth < 768;
+    const isSlowDevice = cores <= 2;
+    if (isMobile && isSlowDevice) {
+      // Still do the pop on the destination image so the slot feels alive.
+      this.ensureGsap().then((gsap) => {
+        if (!gsap) return;
+        const root = this.sectionRoot?.nativeElement;
+        const slotEl = root?.querySelector<HTMLElement>(`[data-bundle-slot="${bundleId}-${slotIdx}"]`);
+        const targetImg = slotEl?.querySelector<HTMLImageElement>('.bc-bt');
+        if (!targetImg) return;
+        this.ngZone.runOutsideAngular(() => {
+          targetImg.style.willChange = 'transform';
+          const pop = gsap.fromTo(
+            targetImg,
+            { scale: 0.88 },
+            { scale: 1, duration: 0.32, ease: 'back.out(2)', clearProps: 'transform,willChange' }
+          );
+          this.trackTween(pop);
+        });
+      });
+      return;
+    }
+
     this.ensureGsap().then((gsap) => {
       if (!gsap) return;
       const root = this.sectionRoot?.nativeElement;
@@ -1162,6 +1214,9 @@ export class BundleCardComponent implements OnInit, OnChanges, AfterViewInit, On
       document.body.appendChild(clone);
       this.ephemeralNodes.add(clone);
 
+      // Shorter fly duration on mobile so it feels snappier (< 768 px wide).
+      const flyDuration = isMobile ? 0.28 : 0.42;
+
       this.ngZone.runOutsideAngular(() => {
         const cleanupClone = () => {
           clone.remove();
@@ -1183,7 +1238,7 @@ export class BundleCardComponent implements OnInit, OnChanges, AfterViewInit, On
             x: 0,
             y: 0,
             scale: 1,
-            duration: 0.42,
+            duration: flyDuration,
             ease: 'power3.out',
             onComplete: () => {
               clearTimeout(failsafe);
