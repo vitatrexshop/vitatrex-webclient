@@ -612,19 +612,21 @@
     }
   },
   "SITE_LOCKED": {
-    "BADGE": "COMING SOON • PRIVATE BUILD",
-    "TITLE_START": "Crafting a Fresh",
-    "BRAND_HIGHLIGHT": "VitaTrex",
-    "TITLE_END": "Experience",
-    "SUBTITLE": "We're putting the final touches on our store behind the scenes to deliver an elevated wellness shopping experience for your family. Opening very soon!",
-    "PROGRESS_LABEL": "Preparing the store for launch",
-    "PROGRESS_TAG": "Final touches",
-    "PILLARS_ARIA": "VitaTrex brand pillars",
-    "PILLAR_1": "Clean Botanical Craft",
-    "PILLAR_2": "Certified Quality Standards",
-    "PILLAR_3": "Daily Family Care",
+    "BADGE": "PRIVATE PREVIEW • OPENING SOON",
+    "TITLE_LINE_1": "Nature's Purity,",
+    "TITLE_HIGHLIGHT": "Elevated for Your Family.",
+    "SUBTITLE": "We are crafting the final details of the new VitaTrex flagship store to bring you an effortless, elevated daily wellness experience.",
+    "TAP_HINT": "Tap the emblem or explore an essence",
+    "ESSENCE_IMMUNITY_LABEL": "Immunity",
+    "ESSENCE_IMMUNITY_QUOTE": "Daily resilience rooted in pure botanicals",
+    "ESSENCE_ENERGY_LABEL": "Vitality",
+    "ESSENCE_ENERGY_QUOTE": "Bright everyday energy that shines from within",
+    "ESSENCE_CALM_LABEL": "Serenity",
+    "ESSENCE_CALM_QUOTE": "Gentle harmony for restful, peaceful evenings",
+    "ESSENCE_CARE_LABEL": "Balance",
+    "ESSENCE_CARE_QUOTE": "Thoughtful everyday care crafted with precision",
     "WHATSAPP_CTA": "Message Us on WhatsApp",
     "EMAIL_COPIED": "Support email copied to clipboard",
-    "COPYRIGHT": "© {{year}} VitaTrex. All rights reserved."
+    "COPYRIGHT": "© {{year}} VitaTrex — All rights reserved"
   }
 }

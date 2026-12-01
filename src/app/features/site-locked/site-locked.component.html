@@ -1,36 +1,26 @@
-<section class="sl-stage" #stage aria-labelledby="sl-heading">
-  <!-- Ambient emerald aurora + botanical grid backdrop -->
+<section
+  class="sl-stage"
+  #stage
+  [style.--sl-accent]="activeMood.accent"
+  [style.--sl-accent-glow]="activeMood.accentGlow"
+  [style.--sl-secondary]="activeMood.secondary"
+  aria-labelledby="sl-heading"
+>
+  <!-- Atmospheric Backdrop: Deep Emerald Velvet + Subtle Texture + Cursor Spotlight -->
   <div class="sl-backdrop" aria-hidden="true">
-    <div class="sl-aura sl-aura--1"></div>
-    <div class="sl-aura sl-aura--2"></div>
-    <div class="sl-grid"></div>
-
-    <!-- Floating translucent botanical leaves -->
-    <svg class="sl-bg-leaf sl-bg-leaf--1" viewBox="0 0 128 128" fill="none">
-      <path d="M112 18 C114 42 108 72 82 98 C56 124 22 126 16 124 C14 116 18 84 44 58 C70 32 98 16 112 18 Z" fill="currentColor" />
-    </svg>
-    <svg class="sl-bg-leaf sl-bg-leaf--2" viewBox="0 0 128 128" fill="none">
-      <path d="M112 18 C114 42 108 72 82 98 C56 124 22 126 16 124 C14 116 18 84 44 58 C70 32 98 16 112 18 Z" fill="currentColor" />
-    </svg>
-    <svg class="sl-bg-leaf sl-bg-leaf--3" viewBox="0 0 128 128" fill="none">
-      <path d="M112 18 C114 42 108 72 82 98 C56 124 22 126 16 124 C14 116 18 84 44 58 C70 32 98 16 112 18 Z" fill="currentColor" />
-    </svg>
-    <svg class="sl-bg-leaf sl-bg-leaf--4" viewBox="0 0 128 128" fill="none">
-      <path d="M112 18 C114 42 108 72 82 98 C56 124 22 126 16 124 C14 116 18 84 44 58 C70 32 98 16 112 18 Z" fill="currentColor" />
-    </svg>
+    <div class="sl-glow sl-glow--primary"></div>
+    <div class="sl-glow sl-glow--warm"></div>
+    <div class="sl-cursor-spot"></div>
+    <div class="sl-noise"></div>
   </div>
 
-  <!-- Minimal top bar: Brand mark + Language switch -->
+  <!-- Minimal Architectural Top Bar -->
   <header class="sl-topbar">
     <div class="sl-brand">
-      <img
-        src="assets/leaf-icon.svg"
-        alt="VitaTrex"
-        class="sl-brand__icon"
-        width="32"
-        height="32"
-      />
-      <span class="sl-brand__name">VitaTrex</span>
+      <span class="sl-brand__mark">
+        <img src="assets/leaf-icon.svg" alt="VitaTrex" width="24" height="24" />
+      </span>
+      <span class="sl-brand__word">VitaTrex</span>
     </div>
 
     <button
@@ -39,100 +29,36 @@
       (click)="toggleLanguage()"
       [attr.aria-label]="'LANG.SWITCH_TO' | translate"
     >
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <span>{{ 'LANG.SWITCH_TO' | translate }}</span>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="12" cy="12" r="10" />
         <path d="M2 12h20" />
         <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
       </svg>
-      <span>{{ 'LANG.SWITCH_TO' | translate }}</span>
     </button>
   </header>
 
-  <!-- Main Glassmorphic Centerpiece -->
-  <main class="sl-center">
-    <article class="sl-card" #card>
-      <div class="sl-card__shine" aria-hidden="true"></div>
-
-      <!-- Orbital Botanical Emblem -->
-      <div class="sl-emblem" aria-hidden="true">
-        <div class="sl-ring sl-ring--outer">
-          <span class="sl-orbit-dot sl-orbit-dot--lime"></span>
-          <span class="sl-orbit-dot sl-orbit-dot--amber"></span>
-        </div>
-        <div class="sl-ring sl-ring--inner"></div>
-        <div class="sl-medallion">
-          <img
-            src="assets/leaf-icon.svg"
-            alt=""
-            class="sl-leaf-img"
-            width="58"
-            height="58"
-          />
-        </div>
-      </div>
-
-      <!-- Status Pill -->
-      <div class="sl-status-pill sl-anim-item">
-        <span class="sl-pulse-dot" aria-hidden="true"></span>
+  <!-- Main Viewport-Fitted Editorial Grid -->
+  <main class="sl-main">
+    <!-- Editorial Copy Side -->
+    <div class="sl-copy">
+      <div class="sl-eyebrow">
+        <span class="sl-eyebrow__dot" aria-hidden="true"></span>
         <span>{{ 'SITE_LOCKED.BADGE' | translate }}</span>
       </div>
 
-      <!-- Editorial Headline -->
-      <h1 id="sl-heading" class="sl-title sl-anim-item">
-        {{ 'SITE_LOCKED.TITLE_START' | translate }}
-        <span class="sl-title__accent">{{ 'SITE_LOCKED.BRAND_HIGHLIGHT' | translate }}</span>
-        {{ 'SITE_LOCKED.TITLE_END' | translate }}
+      <h1 id="sl-heading" class="sl-headline">
+        <span class="sl-headline-line">{{ 'SITE_LOCKED.TITLE_LINE_1' | translate }}</span>
+        <span class="sl-headline-line sl-headline-line--accent">
+          {{ 'SITE_LOCKED.TITLE_HIGHLIGHT' | translate }}
+        </span>
       </h1>
 
-      <p class="sl-subtitle sl-anim-item">
+      <p class="sl-subtitle">
         {{ 'SITE_LOCKED.SUBTITLE' | translate }}
       </p>
 
-      <!-- Kinetic Status Bar -->
-      <div class="sl-progress-box sl-anim-item" role="status" aria-live="polite">
-        <div class="sl-progress-head">
-          <span>{{ 'SITE_LOCKED.PROGRESS_LABEL' | translate }}</span>
-          <span class="sl-progress-tag">{{ 'SITE_LOCKED.PROGRESS_TAG' | translate }}</span>
-        </div>
-        <div class="sl-progress-track" aria-hidden="true">
-          <div class="sl-progress-fill">
-            <span class="sl-progress-shimmer"></span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Brand Craft Pillars (No product details revealed) -->
-      <ul class="sl-pillars" [attr.aria-label]="'SITE_LOCKED.PILLARS_ARIA' | translate">
-        <li class="sl-pillar">
-          <span class="sl-pillar__icon" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
-              <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
-            </svg>
-          </span>
-          <span>{{ 'SITE_LOCKED.PILLAR_1' | translate }}</span>
-        </li>
-        <li class="sl-pillar">
-          <span class="sl-pillar__icon" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-              <path d="m9 12 2 2 4-4" />
-            </svg>
-          </span>
-          <span>{{ 'SITE_LOCKED.PILLAR_2' | translate }}</span>
-        </li>
-        <li class="sl-pillar">
-          <span class="sl-pillar__icon" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
-            </svg>
-          </span>
-          <span>{{ 'SITE_LOCKED.PILLAR_3' | translate }}</span>
-        </li>
-      </ul>
-
-      <!-- Direct VIP Contact Actions -->
-      <div class="sl-actions sl-anim-item">
+      <div class="sl-actions">
         <a
           [href]="whatsappUrl"
           target="_blank"
@@ -145,22 +71,83 @@
           <span>{{ 'SITE_LOCKED.WHATSAPP_CTA' | translate }}</span>
         </a>
 
-        <button
-          type="button"
-          class="sl-btn sl-btn--ghost"
-          (click)="copyEmail()"
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <button type="button" class="sl-btn sl-btn--ghost" (click)="copyEmail()">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect width="20" height="16" x="2" y="4" rx="2" />
             <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
           </svg>
           <span dir="ltr">{{ supportEmail }}</span>
         </button>
       </div>
-    </article>
+    </div>
+
+    <!-- Interactive Sculptural Arch Showcase -->
+    <div class="sl-visual">
+      <div class="sl-arch-wrap">
+        <button
+          type="button"
+          class="sl-arch"
+          #archPortal
+          (click)="cycleMood()"
+          [attr.aria-label]="'SITE_LOCKED.TAP_HINT' | translate"
+        >
+          <span class="sl-arch__halo" aria-hidden="true"></span>
+          <span class="sl-arch__rim" aria-hidden="true"></span>
+
+          <!-- Interactive Core Medallion + Ripples + Sparks -->
+          <div class="sl-core" aria-hidden="true">
+            <span class="sl-ripple sl-ripple--1"></span>
+            <span class="sl-ripple sl-ripple--2"></span>
+            <div class="sl-sparks-layer" #sparksLayer></div>
+
+            <div class="sl-orbit sl-orbit--outer">
+              <span class="sl-orbit__gem sl-orbit__gem--1"></span>
+              <span class="sl-orbit__gem sl-orbit__gem--2"></span>
+            </div>
+            <div class="sl-orbit sl-orbit--inner"></div>
+
+            <div class="sl-medallion">
+              <img
+                src="assets/leaf-icon.svg"
+                alt=""
+                class="sl-core-leaf"
+                width="64"
+                height="64"
+              />
+            </div>
+          </div>
+
+          <!-- Poetic Essence Line inside Arch -->
+          <div class="sl-arch__caption">
+            <span class="sl-arch__mood-tag">{{ activeMood.labelKey | translate }}</span>
+            <p class="sl-arch__quote" #quoteEl>{{ activeMood.quoteKey | translate }}</p>
+          </div>
+        </button>
+      </div>
+
+      <!-- Tactile Essence Switcher -->
+      <div class="sl-mood-dock">
+        <span class="sl-mood-hint">{{ 'SITE_LOCKED.TAP_HINT' | translate }}</span>
+        <div class="sl-mood-pills" role="group" [attr.aria-label]="'SITE_LOCKED.TAP_HINT' | translate">
+          <button
+            *ngFor="let mood of moods"
+            type="button"
+            class="sl-mood-pill"
+            [class.is-active]="mood.id === activeMood.id"
+            [style.--pill-color]="mood.accent"
+            [attr.aria-pressed]="mood.id === activeMood.id"
+            (click)="selectMood(mood)"
+          >
+            <i class="sl-mood-pill__dot" aria-hidden="true"></i>
+            <span>{{ mood.labelKey | translate }}</span>
+          </button>
+        </div>
+      </div>
+    </div>
   </main>
 
-  <footer class="sl-footer">
+  <!-- Subtle Bottom Copyright -->
+  <footer class="sl-bottombar">
     <p>{{ 'SITE_LOCKED.COPYRIGHT' | translate: { year: currentYear } }}</p>
   </footer>
 </section>
