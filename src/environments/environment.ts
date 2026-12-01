@@ -1,5 +1,7 @@
 export const environment = {
   production: false,
+  // Set to true only in production when locking the entire storefront
+  siteLocked: false,
   // API calls go through the Angular dev proxy (/api/v1 → http://localhost:5000)
   apiUrl: '/api/v1',
   // Media/upload assets served directly from the backend — bypass the proxy

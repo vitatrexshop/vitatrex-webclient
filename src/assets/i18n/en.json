@@ -610,5 +610,21 @@
       "TEXT": "These Terms are governed by and construed in accordance with the laws of the Arab Republic of Egypt. For any inquiries or feedback regarding our terms, please contact us at:",
       "EMAIL": "vitatrexshop@gmail.com"
     }
+  },
+  "SITE_LOCKED": {
+    "BADGE": "COMING SOON • PRIVATE BUILD",
+    "TITLE_START": "Crafting a Fresh",
+    "BRAND_HIGHLIGHT": "VitaTrex",
+    "TITLE_END": "Experience",
+    "SUBTITLE": "We're putting the final touches on our store behind the scenes to deliver an elevated wellness shopping experience for your family. Opening very soon!",
+    "PROGRESS_LABEL": "Preparing the store for launch",
+    "PROGRESS_TAG": "Final touches",
+    "PILLARS_ARIA": "VitaTrex brand pillars",
+    "PILLAR_1": "Clean Botanical Craft",
+    "PILLAR_2": "Certified Quality Standards",
+    "PILLAR_3": "Daily Family Care",
+    "WHATSAPP_CTA": "Message Us on WhatsApp",
+    "EMAIL_COPIED": "Support email copied to clipboard",
+    "COPYRIGHT": "© {{year}} VitaTrex. All rights reserved."
   }
 }

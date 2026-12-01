@@ -8,6 +8,7 @@ import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { LanguageService } from './core/services/language.service';
 import { AnalyticsService } from './core/services/analytics.service';
+import { isProductionSiteLocked } from './core/guards/site-lock.guard';
 
 /**
  * Application root component.
@@ -26,6 +27,7 @@ import { AnalyticsService } from './core/services/analytics.service';
 })
 export class AppComponent implements OnInit {
   readonly title = 'Vitatrex';
+  readonly isSiteLocked = isProductionSiteLocked();
 
   private readonly languageService = inject(LanguageService);
   private readonly router = inject(Router);

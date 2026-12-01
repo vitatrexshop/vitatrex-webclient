@@ -1,29 +1,40 @@
-<!-- Global loading indicator — sits above everything -->
-<app-loading-spinner></app-loading-spinner>
+<ng-container *ngIf="isSiteLocked; else fullStorefront">
+  <!-- Toast notification overlay (for email copy feedback) -->
+  <app-toast></app-toast>
 
-<!-- Toast notification overlay -->
-<app-toast></app-toast>
-
-<!-- Slide-over Cart Drawer -->
-<app-cart-drawer></app-cart-drawer>
-
-<!-- Mobile Floating Bottom Navigation Dock (Global fixed overlay) -->
-<app-mobile-bottom-nav></app-mobile-bottom-nav>
-
-<!-- Floating WhatsApp Support Button (Global fixed overlay) -->
-<app-floating-whatsapp></app-floating-whatsapp>
-
-<!-- Cookie Consent Banner (Global fixed overlay — bottom of screen) -->
-<app-cookie-consent></app-cookie-consent>
-
-<!-- Persistent layout wrapper -->
-<div class="app-layout">
-  <app-announcement-bar></app-announcement-bar>
-  <app-header></app-header>
-
-  <main class="app-layout__main" id="main-content" tabindex="-1">
+  <main id="main-content" tabindex="-1">
     <router-outlet></router-outlet>
   </main>
+</ng-container>
 
-  <app-footer></app-footer>
-</div>
+<ng-template #fullStorefront>
+  <!-- Global loading indicator — sits above everything -->
+  <app-loading-spinner></app-loading-spinner>
+
+  <!-- Toast notification overlay -->
+  <app-toast></app-toast>
+
+  <!-- Slide-over Cart Drawer -->
+  <app-cart-drawer></app-cart-drawer>
+
+  <!-- Mobile Floating Bottom Navigation Dock (Global fixed overlay) -->
+  <app-mobile-bottom-nav></app-mobile-bottom-nav>
+
+  <!-- Floating WhatsApp Support Button (Global fixed overlay) -->
+  <app-floating-whatsapp></app-floating-whatsapp>
+
+  <!-- Cookie Consent Banner (Global fixed overlay — bottom of screen) -->
+  <app-cookie-consent></app-cookie-consent>
+
+  <!-- Persistent layout wrapper -->
+  <div class="app-layout">
+    <app-announcement-bar></app-announcement-bar>
+    <app-header></app-header>
+
+    <main class="app-layout__main" id="main-content" tabindex="-1">
+      <router-outlet></router-outlet>
+    </main>
+
+    <app-footer></app-footer>
+  </div>
+</ng-template>
