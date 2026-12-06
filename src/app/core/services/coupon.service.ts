@@ -1,7 +1,7 @@
 import { Injectable, PLATFORM_ID, inject } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { BehaviorSubject, Observable, combineLatest } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { BehaviorSubject, EMPTY, Observable, combineLatest } from 'rxjs';
+import { catchError, distinctUntilChanged, map, switchMap } from 'rxjs/operators';
 import { ApiService } from './api.service';
 import { CartService } from './cart.service';
 import { ToastService } from './toast.service';
@@ -37,23 +37,92 @@ export class CouponService {
 
   constructor() {
     if (isPlatformBrowser(this.platformId)) {
-      combineLatest([this.cartService.cartItems$, this.cartService.hasBundleOrOffer$]).subscribe(
-        ([items, hasOffers]) => {
-          const current = this._appliedCoupon$.value;
-          if (!current) return;
+      combineLatest([
+        this.cartService.cartItems$,
+        this.cartService.hasBundleOrOffer$,
+        this.cartService.autoOfferDiscount$,
+      ])
+        .pipe(
+          map(([items, hasOffers, autoOfferDiscount]) => {
+            const sig = JSON.stringify(
+              (items || []).map((i) => ({
+                id: i.product?._id,
+                v: i.selectedVariant?.count,
+                q: i.quantity,
+                p: i.selectedVariant?.price,
+                o: Boolean(i.isOffer),
+                b: Boolean(i.isBundle),
+              }))
+            );
+            return { items, hasOffers, autoOfferDiscount, sig };
+          }),
+          distinctUntilChanged(
+            (a, b) =>
+              a.sig === b.sig &&
+              a.hasOffers === b.hasOffers &&
+              a.autoOfferDiscount === b.autoOfferDiscount
+          ),
+          switchMap(({ items, hasOffers, autoOfferDiscount }) => {
+            const current = this._appliedCoupon$.value;
+            if (!current) return EMPTY;
 
-          if (!items || items.length === 0) {
-            this.clearAppliedCoupon(false);
-            return;
-          }
+            if (!items || items.length === 0) {
+              this.clearAppliedCoupon(false);
+              return EMPTY;
+            }
 
-          if (current.allowWithOffers === false && hasOffers) {
-            this.clearAppliedCoupon(false);
-            this._removalNotice$.next(REMOVAL_NOTICE_TEXT);
-            this.toastService.show(REMOVAL_NOTICE_TEXT, 'warning');
-          }
-        }
-      );
+            const hasActiveOffer = hasOffers || autoOfferDiscount > 0;
+            if (current.allowWithOffers === false && hasActiveOffer) {
+              this.clearAppliedCoupon(false);
+              this._removalNotice$.next(REMOVAL_NOTICE_TEXT);
+              this.toastService.show(REMOVAL_NOTICE_TEXT, 'warning');
+              return EMPTY;
+            }
+
+            const cartItemsPayload = items.map((item) => ({
+              price:
+                item.isOffer && item.offerMeta
+                  ? item.offerMeta.offerPrice
+                  : item.isBundle && item.bundleMeta
+                  ? item.bundleMeta.bundlePrice
+                  : item.selectedVariant?.price ??
+                    (item.itemTotal ? item.itemTotal / (item.quantity || 1) : 0),
+              quantity: item.quantity,
+              name:
+                item.isOffer && item.offerMeta
+                  ? item.offerMeta.offerTitle
+                  : item.isBundle && item.bundleMeta
+                  ? item.bundleMeta.bundleTitle
+                  : item.product?.name ?? 'Product',
+              isOffer: Boolean(item.isOffer),
+              isBundle: Boolean(item.isBundle),
+            }));
+
+            return this.api
+              .post<ApplyCouponResponse>(`${COUPONS_API}/apply`, {
+                code: current.appliedCouponCode,
+                cartItems: cartItemsPayload,
+                hasOffers: hasActiveOffer,
+              })
+              .pipe(
+                map((res: any) => {
+                  const applied = (res?.data ?? res) as ApplyCouponResponse;
+                  this.setAppliedCoupon(applied);
+                  return applied;
+                }),
+                catchError((err) => {
+                  if (err?.status === 400 || err?.status === 404) {
+                    const msg = err?.error?.message || REMOVAL_NOTICE_TEXT;
+                    this.clearAppliedCoupon(false);
+                    this._removalNotice$.next(msg);
+                    this.toastService.show(msg, 'warning');
+                  }
+                  return EMPTY;
+                })
+              );
+          })
+        )
+        .subscribe();
     }
   }
 

@@ -25,7 +25,7 @@ import { ShippingService } from '../../core/services/shipping.service';
 import { ToastService } from '../../core/services/toast.service';
 import { CouponService } from '../../core/services/coupon.service';
 import { SettingsService } from '../../core/services/settings.service';
-import { CartItem } from '../../core/models/cart.model';
+import { AutoOfferSummary, CartItem } from '../../core/models/cart.model';
 import { OrderInput, PaymentMethod, CreateOrderData, GovernorateOption, OrderItemInput } from '../../core/models/order.model';
 import { BundleOrderPayload } from '../../core/models/bundle.model';
 import { ApplyCouponResponse } from '../../core/models/coupon.model';
@@ -66,6 +66,7 @@ export class CheckoutComponent implements OnInit, AfterViewInit, OnDestroy {
   }
   cartItems: CartItem[] = [];
   cartTotal = 0;
+  autoOffer: AutoOfferSummary | null = null;
   isSubmitting = false;
   isLoadingGovernorates = true;
   formSubmitted = false;
@@ -111,19 +112,34 @@ export class CheckoutComponent implements OnInit, AfterViewInit, OnDestroy {
     return this.selectedGovernorateOption?.deliveryTimeHours ?? null;
   }
 
+  get autoOfferDiscount(): number {
+    return this.autoOffer?.discountAmount ?? 0;
+  }
+
   get hasOffersInCart(): boolean {
-    return this.cartItems.some((item) => Boolean(item.isOffer || item.isBundle));
+    return (
+      this.cartItems.some((item) => Boolean(item.isOffer || item.isBundle)) ||
+      this.autoOfferDiscount > 0
+    );
   }
 
   get couponDiscount(): number {
     if (!this.appliedCoupon) return 0;
     if (this.appliedCoupon.allowWithOffers === false && this.hasOffersInCart) return 0;
-    return this.appliedCoupon.discountAmount;
+    const remaining = Math.max(0, this.cartTotal - this.autoOfferDiscount);
+    return Math.min(this.appliedCoupon.discountAmount, remaining);
   }
 
-  /** Final order total = subtotal + shipping - coupon discount */
   get orderTotal(): number {
-    return Math.max(0, this.cartTotal + this.shippingCost - this.couponDiscount);
+    const netProducts = Math.max(
+      0,
+      Math.round((this.cartTotal - this.autoOfferDiscount - this.couponDiscount) * 100) / 100
+    );
+    return netProducts + this.shippingCost;
+  }
+
+  isAutoOfferTarget(item: CartItem): boolean {
+    return this.cartService.isAutoOfferTarget(item, this.autoOffer);
   }
 
   get selectedPaymentMethod(): PaymentMethod {
@@ -233,6 +249,11 @@ export class CheckoutComponent implements OnInit, AfterViewInit, OnDestroy {
         this.toastService.show('سلة التسوق فارغة، يرجى إضافة منتجات أولاً', 'info');
         this.router.navigate(['/shop']);
       }
+      this.cdr.markForCheck();
+    });
+
+    this.cartService.autoOfferSummary$.pipe(takeUntil(this.destroy$)).subscribe((summary) => {
+      this.autoOffer = summary;
       this.cdr.markForCheck();
     });
 

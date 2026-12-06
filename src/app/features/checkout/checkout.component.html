@@ -178,10 +178,16 @@
         <h2 class="summary-card__title">{{ 'CHECKOUT.SUMMARY_TITLE' | translate }}</h2>
 
         <!-- Cart Items -->
+        <div class="auto-offer-checkout-hint" *ngIf="autoOffer?.showSingleItemHint" role="status">
+          <span>✨ أضف منتجاً ثانياً واحصل على خصم <strong>{{ autoOffer?.discountPercentage }}%</strong> تلقائياً على المنتج الأرخص!</span>
+          <a routerLink="/shop" class="auto-offer-checkout-hint__link">تصفح المتجر</a>
+        </div>
+
         <div class="summary-items">
           <div
             class="summary-item"
             [class.summary-item--lowest]="isLowestPricedItem(item)"
+            [class.summary-item--auto-offer]="isAutoOfferTarget(item)"
             [class.summary-item--bundle]="item.isBundle"
             [class.summary-item--offer]="item.isOffer"
             *ngFor="let item of cartItems; trackBy: trackByItem"
@@ -226,6 +232,9 @@
               <span class="coupon-target-badge" *ngIf="isLowestPricedItem(item)">
                 <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5" fill="currentColor"/></svg>
                 خصم الكوبون مُطبَّق هنا
+              </span>
+              <span class="auto-offer-target-badge" *ngIf="isAutoOfferTarget(item)">
+                خصم العرض التلقائي {{ autoOffer?.discountPercentage }}% (−{{ autoOffer?.discountAmount | number }} {{ 'COMMON.CURRENCY' | translate }})
               </span>
             </div>
             <div class="summary-item__price-col">
@@ -326,6 +335,14 @@
 
           <div class="totals-row totals-row--free-note" *ngIf="isFreeShippingEnabled && shippingCost > 0 && cartTotal < shippingThreshold">
             <span>{{ 'CART.FREE_SHIPPING_REMAINING' | translate: { amount: (shippingThreshold - cartTotal | number) } }}</span>
+          </div>
+
+          <div class="totals-row totals-row--auto-offer" *ngIf="autoOfferDiscount > 0">
+            <div class="auto-offer-discount-label">
+              <span>خصم العرض التلقائي على المنتج الأرخص</span>
+              <span class="auto-offer-pct-chip">{{ autoOffer?.discountPercentage }}%</span>
+            </div>
+            <span class="auto-offer-discount-amount">− {{ autoOfferDiscount | number }} {{ 'COMMON.CURRENCY' | translate }}</span>
           </div>
 
           <!-- ── Coupon Discount Row ───────────────────────────── -->

@@ -1,10 +1,12 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable } from 'rxjs';
-import { map, distinctUntilChanged } from 'rxjs/operators';
-import { CartItem, BundleCartMeta, OfferCartMeta } from '../models/cart.model';
+import { BehaviorSubject, Observable, combineLatest } from 'rxjs';
+import { map, distinctUntilChanged, shareReplay, startWith } from 'rxjs/operators';
+import { AutoOfferSummary, CartItem, BundleCartMeta, OfferCartMeta } from '../models/cart.model';
 import { Product, Variant } from '../models/product.model';
 import { Offer, OfferItem } from '../models/offer.model';
+import { StoreSettings } from '../models/settings.model';
 import { AnalyticsService } from './analytics.service';
+import { SettingsService } from './settings.service';
 
 const CART_STORAGE_KEY = 'vitatrix_cart';
 
@@ -21,7 +23,10 @@ export class CartService {
     this.loadFromStorage()
   );
 
-  constructor(private readonly analytics: AnalyticsService) {}
+  constructor(
+    private readonly analytics: AnalyticsService,
+    private readonly settingsService: SettingsService
+  ) {}
 
   /** Raw list of cart items */
   readonly cartItems$: Observable<CartItem[]> = this._items$.asObservable();
@@ -45,30 +50,23 @@ export class CartService {
   readonly individualUnitCount$: Observable<number> = this._items$.pipe(
     map((items) =>
       items
-        .filter((i) => !i.isBundle && !i.isOffer)
+        .filter((i) => !this.isOfferOrBundleCartItem(i))
         .reduce((sum, i) => sum + i.quantity, 0)
     ),
     distinctUntilChanged()
   );
 
-  /**
-   * True when the cart already contains a bundle or offer line item.
-   */
   readonly hasBundleOrOffer$: Observable<boolean> = this._items$.pipe(
-    map((items) => items.some((i) => i.isBundle || i.isOffer)),
+    map((items) => items.some((i) => this.isOfferOrBundleCartItem(i))),
     distinctUntilChanged()
   );
 
-  /**
-   * True when the upsell banner should be shown:
-   * individual unit count >= 2 AND no bundle/offer already in cart.
-   */
   readonly showUpsell$: Observable<boolean> = this._items$.pipe(
     map((items) => {
-      const hasDeal = items.some((i) => i.isBundle || i.isOffer);
+      const hasDeal = items.some((i) => this.isOfferOrBundleCartItem(i));
       if (hasDeal) return false;
       const units = items
-        .filter((i) => !i.isBundle && !i.isOffer)
+        .filter((i) => !this.isOfferOrBundleCartItem(i))
         .reduce((sum, i) => sum + i.quantity, 0);
       return units >= 2;
     }),
@@ -91,6 +89,110 @@ export class CartService {
     ),
     distinctUntilChanged()
   );
+
+  readonly autoOfferSummary$: Observable<AutoOfferSummary> = combineLatest([
+    this._items$,
+    this.settingsService.getStoreSettings().pipe(
+      startWith({
+        autoCheapestOffer: {
+          isEnabled: false,
+          discountPercentage: 0,
+          minItemsRequired: 2,
+        },
+      } as StoreSettings)
+    ),
+  ]).pipe(
+    map(([items, settings]) => this.computeAutoOfferSummary(items, settings)),
+    distinctUntilChanged((a, b) => JSON.stringify(a) === JSON.stringify(b)),
+    shareReplay(1)
+  );
+
+  readonly autoOfferDiscount$: Observable<number> = this.autoOfferSummary$.pipe(
+    map((summary) => summary.discountAmount),
+    distinctUntilChanged()
+  );
+
+  readonly netCartTotal$: Observable<number> = this.autoOfferSummary$.pipe(
+    map((summary) => summary.totalAfterAutoOffer),
+    distinctUntilChanged()
+  );
+
+  isAutoOfferTarget(item: CartItem, summary: AutoOfferSummary | null): boolean {
+    if (!summary || !summary.isEligible || summary.discountAmount <= 0) return false;
+    if (item.isBundle || item.isOffer) return false;
+    return `${item.product._id}-${item.selectedVariant.count}` === summary.cheapestItemKey;
+  }
+
+  private isOfferOrBundleCartItem(item: CartItem): boolean {
+    const id = String(item.product?._id || '');
+    return (
+      Boolean(item.isBundle) ||
+      Boolean(item.isOffer) ||
+      Boolean(item.bundleMeta) ||
+      Boolean(item.offerMeta) ||
+      id.startsWith('offer_') ||
+      id.startsWith('bundle_')
+    );
+  }
+
+  private computeAutoOfferSummary(items: CartItem[], settings: StoreSettings): AutoOfferSummary {
+    const roundCurrency = (val: number) => Math.round((Number(val) || 0) * 100) / 100;
+    const subtotal = roundCurrency(items.reduce((sum, item) => sum + item.itemTotal, 0));
+
+    const eligible = items.filter(
+      (item) =>
+        !this.isOfferOrBundleCartItem(item) &&
+        (Number(item.selectedVariant?.price) || 0) > 0 &&
+        (Number(item.quantity) || 0) > 0
+    );
+
+    let individualUnitCount = 0;
+    let lowestItem: { price: number; key: string } | null = null;
+    for (const item of eligible) {
+      const unitPrice = Number(item.selectedVariant.price) || 0;
+      const qty = Math.max(0, Math.floor(Number(item.quantity) || 0));
+      const key = `${item.product._id}-${item.selectedVariant.count}`;
+      individualUnitCount += qty;
+      if (!lowestItem || unitPrice < lowestItem.price) {
+        lowestItem = { price: unitPrice, key };
+      }
+    }
+
+    const config = settings?.autoCheapestOffer;
+    const isEnabled = Boolean(config?.isEnabled);
+    const discountPercentage = Math.min(100, Math.max(0, Number(config?.discountPercentage) || 0));
+    const minItemsRequired = Math.max(2, Math.floor(Number(config?.minItemsRequired) || 2));
+
+    let discountAmount = 0;
+    let cheapestUnitPrice: number | null = null;
+    let cheapestItemKey: string | null = null;
+    const isEligible =
+      isEnabled && discountPercentage > 0 && individualUnitCount >= minItemsRequired && Boolean(lowestItem);
+
+    if (isEligible && lowestItem) {
+      cheapestUnitPrice = lowestItem.price;
+      cheapestItemKey = lowestItem.key;
+      const rawDiscount = (cheapestUnitPrice * discountPercentage) / 100;
+      discountAmount = Math.min(cheapestUnitPrice, roundCurrency(rawDiscount));
+    }
+
+    const showSingleItemHint = isEnabled && discountPercentage > 0 && individualUnitCount === 1;
+    const totalAfterAutoOffer = Math.max(0, roundCurrency(subtotal - discountAmount));
+
+    return {
+      isEnabled,
+      discountPercentage,
+      minItemsRequired,
+      individualUnitCount,
+      isEligible,
+      showSingleItemHint,
+      cheapestItemKey,
+      cheapestUnitPrice,
+      discountAmount,
+      subtotal,
+      totalAfterAutoOffer,
+    };
+  }
 
   // ─────────────────────────────────────────────────────────────────────────────
   // Mutations

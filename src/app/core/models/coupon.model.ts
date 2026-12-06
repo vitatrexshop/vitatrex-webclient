@@ -38,6 +38,7 @@ export interface ApplyCouponResponse {
   appliedCouponCode: string;
   allowWithOffers?: boolean;
   subtotal: number;
+  autoOfferDiscount?: number;
   lowestItemPrice: number;
   discountAmount: number;
   grandTotal: number;

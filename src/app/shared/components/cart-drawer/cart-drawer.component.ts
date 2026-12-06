@@ -12,10 +12,11 @@ import { combineLatest, Observable, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { CartService } from '../../../core/services/cart.service';
 import { CartDrawerService } from '../../../core/services/cart-drawer.service';
-import { CartItem } from '../../../core/models/cart.model';
+import { AutoOfferSummary, CartItem } from '../../../core/models/cart.model';
 import { environment } from '../../../../environments/environment';
 import { AnalyticsService } from '../../../core/services/analytics.service';
 import { SettingsService } from '../../../core/services/settings.service';
+import { CouponService } from '../../../core/services/coupon.service';
 import { ShippingSettings } from '../../../core/models/settings.model';
 
 /**
@@ -36,6 +37,7 @@ export class CartDrawerComponent implements OnInit, OnDestroy {
   readonly cartItems$: Observable<CartItem[]>;
   readonly cartTotal$: Observable<number>;
   readonly itemCount$: Observable<number>;
+  readonly autoOffer$: Observable<AutoOfferSummary>;
 
   currentThreshold = 500; // default fallback
   isFreeShippingEnabled = true;
@@ -51,6 +53,7 @@ export class CartDrawerComponent implements OnInit, OnDestroy {
     private readonly cartDrawerService: CartDrawerService,
     private readonly analytics: AnalyticsService,
     private readonly settingsService: SettingsService,
+    private readonly couponService: CouponService,
     private readonly cdr: ChangeDetectorRef,
     private readonly renderer: Renderer2,
   ) {
@@ -58,6 +61,7 @@ export class CartDrawerComponent implements OnInit, OnDestroy {
     this.cartItems$ = this.cartService.cartItems$;
     this.cartTotal$ = this.cartService.cartTotal$;
     this.itemCount$ = this.cartService.itemCount$;
+    this.autoOffer$ = this.cartService.autoOfferSummary$;
     this.shippingSettings$ = this.settingsService.getShippingSettings();
   }
 
@@ -210,6 +214,10 @@ export class CartDrawerComponent implements OnInit, OnDestroy {
     if (raw.startsWith('/uploads')) return `${environment.mediaBaseUrl}${raw}`;
     if (raw.startsWith('uploads')) return `${environment.mediaBaseUrl}/${raw}`;
     return raw;
+  }
+
+  isAutoOfferTarget(item: CartItem, summary: AutoOfferSummary | null): boolean {
+    return this.cartService.isAutoOfferTarget(item, summary);
   }
 
   trackById(_: number, item: CartItem): string {

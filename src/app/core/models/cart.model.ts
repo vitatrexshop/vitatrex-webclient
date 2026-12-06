@@ -1,4 +1,4 @@
-﻿import { Product, Variant } from './product.model';
+import { Product, Variant } from './product.model';
 
 export interface BundleCartSlotItem {
   product: Product;
@@ -65,6 +65,19 @@ export interface CartItem {
    * Child products are stored in offerMeta.includedItems for display ONLY.
    */
   isOffer?: boolean;
-  /** Extra metadata if isOffer === true */
   offerMeta?: OfferCartMeta;
+}
+
+export interface AutoOfferSummary {
+  isEnabled: boolean;
+  discountPercentage: number;
+  minItemsRequired: number;
+  individualUnitCount: number;
+  isEligible: boolean;
+  showSingleItemHint: boolean;
+  cheapestItemKey: string | null;
+  cheapestUnitPrice: number | null;
+  discountAmount: number;
+  subtotal: number;
+  totalAfterAutoOffer: number;
 }

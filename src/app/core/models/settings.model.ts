@@ -36,3 +36,18 @@ export interface MarqueeSettings {
 }
 
 export type MarqueeSettingsResponse = ApiResponse<MarqueeSettings>;
+
+export interface AutoCheapestOfferSettings {
+  isEnabled: boolean;
+  discountPercentage: number;
+  minItemsRequired: number;
+}
+
+export interface StoreSettings {
+  _id?: string;
+  autoCheapestOffer: AutoCheapestOfferSettings;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export type StoreSettingsResponse = ApiResponse<StoreSettings>;

@@ -149,6 +149,14 @@
             <span>{{ languageService.currentLang === 'ar' ? 'المجموع الفرعي' : 'Subtotal' }}</span>
             <span>{{ getSubtotal(order) | number }} {{ languageService.currentLang === 'ar' ? 'ج.م' : 'EGP' }}</span>
           </div>
+          <div class="total-row" *ngIf="(order.autoOfferDiscount || 0) > 0">
+            <span>{{ languageService.currentLang === 'ar' ? 'خصم العرض التلقائي على المنتج الأرخص' : 'Auto Cheapest-Item Discount' }}</span>
+            <span class="free-badge">− {{ order.autoOfferDiscount | number }} {{ languageService.currentLang === 'ar' ? 'ج.م' : 'EGP' }}</span>
+          </div>
+          <div class="total-row" *ngIf="(order.discountAmount || 0) > 0">
+            <span>{{ languageService.currentLang === 'ar' ? 'خصم الكوبون' : 'Coupon Discount' }} <ng-container *ngIf="order.couponCode">({{ order.couponCode }})</ng-container></span>
+            <span class="free-badge">− {{ order.discountAmount | number }} {{ languageService.currentLang === 'ar' ? 'ج.م' : 'EGP' }}</span>
+          </div>
           <div class="total-row">
             <span>{{ languageService.currentLang === 'ar' ? 'الشحن والتوصيل' : 'Shipping' }}</span>
             <span *ngIf="getShippingCost(order) === 0" class="free-badge">

@@ -103,6 +103,9 @@ export interface Order {
   items: OrderItem[];
   subtotal?: number;
   shippingFee?: number;
+  couponCode?: string | null;
+  discountAmount?: number;
+  autoOfferDiscount?: number;
   totalAmount: number;
   estimatedDeliveryDate?: string | null;
   paymentMethod: PaymentMethod;

@@ -347,12 +347,20 @@ export class OrderSuccessComponent implements OnInit {
   }
 
   getSubtotal(order: Order): number {
+    if (typeof order.subtotal === 'number') {
+      return order.subtotal;
+    }
     return order.items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
   }
 
   getShippingCost(order: Order): number {
+    if (typeof order.shippingFee === 'number') {
+      return order.shippingFee;
+    }
     const sub = this.getSubtotal(order);
-    return order.totalAmount > sub ? (order.totalAmount - sub) : 0;
+    const totalDiscounts = (order.autoOfferDiscount || 0) + (order.discountAmount || 0);
+    const netSub = Math.max(0, sub - totalDiscounts);
+    return order.totalAmount > netSub ? (order.totalAmount - netSub) : 0;
   }
 
   trackByItemIndex(index: number): number {

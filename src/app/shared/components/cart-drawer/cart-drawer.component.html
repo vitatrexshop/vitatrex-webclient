@@ -53,6 +53,7 @@
     </div>
 
     <ng-container *ngIf="items.length > 0">
+      <ng-container *ngIf="autoOffer$ | async as autoOffer">
 
       <!-- Free Shipping Progress -->
       <div class="cart-drawer__shipping" *ngIf="isFreeShippingEnabled && (cartTotal$ | async) as total">
@@ -93,6 +94,13 @@
 
       <app-upsell-banner context="drawer"></app-upsell-banner>
 
+      <div class="auto-offer-hint" *ngIf="autoOffer.showSingleItemHint" role="status">
+        <span class="auto-offer-hint__icon" aria-hidden="true">✨</span>
+        <span class="auto-offer-hint__text">
+          أضف منتجاً ثانياً واحصل على خصم <strong>{{ autoOffer.discountPercentage }}%</strong> تلقائياً على المنتج الأرخص!
+        </span>
+      </div>
+
       <!-- Items List -->
       <ul class="cart-drawer__items" role="list">
         <li
@@ -100,6 +108,7 @@
           class="cart-item"
           [class.cart-item--bundle]="item.isBundle"
           [class.cart-item--offer]="item.isOffer"
+          [class.cart-item--auto-offer]="isAutoOfferTarget(item, autoOffer)"
         >
           <div class="cart-item__img-wrap">
             <img
@@ -124,6 +133,9 @@
             <p class="cart-item__variant" *ngIf="!item.isBundle && !item.isOffer">
               {{ item.selectedVariant.count }} {{ 'COMMON.PIECES' | translate }}
             </p>
+            <span class="cart-item__auto-offer-badge" *ngIf="isAutoOfferTarget(item, autoOffer)">
+              خصم العرض التلقائي {{ autoOffer.discountPercentage }}% (−{{ autoOffer.discountAmount | number }} {{ 'COMMON.CURRENCY' | translate }})
+            </span>
             <span class="cart-item__low-stock" *ngIf="!item.isBundle && !item.isOffer && item.selectedVariant.stock !== -1 && item.selectedVariant.stock > 0 && item.selectedVariant.stock <= 5">
               باقي {{ item.selectedVariant.stock }} قطع فقط!
             </span>
@@ -191,10 +203,26 @@
 
       <!-- Footer -->
       <div class="cart-drawer__footer" *ngIf="cartTotal$ | async as total">
-        <div class="cart-drawer__subtotal">
-          <span>{{ 'CART.SUBTOTAL' | translate }}</span>
-          <strong>{{ total | number }} {{ 'COMMON.CURRENCY' | translate }}</strong>
-        </div>
+        <ng-container *ngIf="autoOffer.discountAmount > 0; else standardSubtotal">
+          <div class="cart-drawer__subtotal cart-drawer__subtotal--muted">
+            <span>{{ 'CART.SUBTOTAL' | translate }}</span>
+            <span>{{ total | number }} {{ 'COMMON.CURRENCY' | translate }}</span>
+          </div>
+          <div class="cart-drawer__auto-discount">
+            <span>خصم العرض التلقائي على المنتج الأرخص</span>
+            <strong>− {{ autoOffer.discountAmount | number }} {{ 'COMMON.CURRENCY' | translate }}</strong>
+          </div>
+          <div class="cart-drawer__subtotal">
+            <span>الإجمالي بعد الخصم</span>
+            <strong>{{ autoOffer.totalAfterAutoOffer | number }} {{ 'COMMON.CURRENCY' | translate }}</strong>
+          </div>
+        </ng-container>
+        <ng-template #standardSubtotal>
+          <div class="cart-drawer__subtotal">
+            <span>{{ 'CART.SUBTOTAL' | translate }}</span>
+            <strong>{{ total | number }} {{ 'COMMON.CURRENCY' | translate }}</strong>
+          </div>
+        </ng-template>
         <a
           routerLink="/checkout"
           class="btn btn--primary btn--full btn--lg"
@@ -207,6 +235,7 @@
         </button>
       </div>
 
+      </ng-container>
     </ng-container>
   </ng-container>
 </aside>
