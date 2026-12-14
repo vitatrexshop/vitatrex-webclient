@@ -340,16 +340,21 @@ export class CartService {
    * @param quantity  Number of offers to add (default 1)
    */
   addOfferToCart(offer: Offer, quantity = 1): void {
-    const offerId = offer._id;
-    const offerPrice = offer.offerPrice ?? 0;
+    const offerId = offer._id || (offer as any).id;
+    const offerPrice = offer.offerPrice ?? (offer as any).discountedPrice ?? 0;
     const originalPrice = offer.originalPrice ?? offerPrice;
     const discountPct = offer.discountPercentage ?? 0;
 
-    // Build display-only metadata from child items
     const includedItems: string[] = (offer.items ?? [])
       .map((item: OfferItem) => {
         if (item.product && typeof item.product === 'object') {
-          return (item.product as Product).name ?? '';
+          const prod = item.product as Product;
+          const name = prod.name ?? '';
+          if (!name) return '';
+          const vCount = item.variantCount || prod.variants?.[0]?.count || null;
+          const qtyNum = Math.max(1, Number(item.quantity) || 1);
+          const sizeLabel = vCount ? ` (${vCount} قطعة)` : '';
+          return `${name}${sizeLabel} × ${qtyNum}`;
         }
         return '';
       })

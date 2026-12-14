@@ -131,19 +131,25 @@
     flex-shrink: 0;
   }
 
-  // ── Scrollable items
-  &__items {
+  &__scroll-area {
     flex: 1;
+    min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: var(--space-4) var(--space-5);
+    display: flex;
+    flex-direction: column;
+
+    &::-webkit-scrollbar { width: 4px; }
+    &::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 4px; }
+  }
+
+  &__items {
+    margin: 0;
+    padding: var(--space-3) var(--space-4) var(--space-4);
     list-style: none;
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
-
-    &::-webkit-scrollbar { width: 4px; }
-    &::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 4px; }
   }
 
   // ── Footer

@@ -92,17 +92,17 @@
         </div>
       </div>
 
-      <app-upsell-banner context="drawer"></app-upsell-banner>
+      <div class="cart-drawer__scroll-area">
+        <app-upsell-banner context="drawer"></app-upsell-banner>
 
-      <div class="auto-offer-hint" *ngIf="autoOffer.showSingleItemHint" role="status">
-        <span class="auto-offer-hint__icon" aria-hidden="true">✨</span>
-        <span class="auto-offer-hint__text">
-          أضف منتجاً ثانياً واحصل على خصم <strong>{{ autoOffer.discountPercentage }}%</strong> تلقائياً على المنتج الأرخص!
-        </span>
-      </div>
+        <div class="auto-offer-hint" *ngIf="autoOffer.showSingleItemHint" role="status">
+          <span class="auto-offer-hint__icon" aria-hidden="true">✨</span>
+          <span class="auto-offer-hint__text">
+            أضف منتجاً ثانياً واحصل على خصم <strong>{{ autoOffer.discountPercentage }}%</strong> تلقائياً على المنتج الأرخص!
+          </span>
+        </div>
 
-      <!-- Items List -->
-      <ul class="cart-drawer__items" role="list">
+        <ul class="cart-drawer__items" role="list">
         <li
           *ngFor="let item of items; trackBy: trackById"
           class="cart-item"
@@ -200,8 +200,8 @@
           </button>
         </li>
       </ul>
+      </div>
 
-      <!-- Footer -->
       <div class="cart-drawer__footer" *ngIf="cartTotal$ | async as total">
         <ng-container *ngIf="autoOffer.discountAmount > 0; else standardSubtotal">
           <div class="cart-drawer__subtotal cart-drawer__subtotal--muted">

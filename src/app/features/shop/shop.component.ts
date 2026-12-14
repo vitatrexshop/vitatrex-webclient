@@ -193,15 +193,11 @@ export class ShopComponent implements OnInit {
           );
         });
 
-        // 5d. Visibility flags per active tab:
-        // - 'all': displays bundles and products (no offers)
-        // - 'bundle': displays ONLY bundles and offers (no single products)
-        // - specific category: displays ONLY category products (no bundles, no offers)
         const isBundleTab = activeCatId === 'bundle';
         const isAllTab = activeCatId === 'all';
 
         const showBundles = isAllTab || isBundleTab;
-        const showOffers = isBundleTab;
+        const showOffers = isAllTab || isBundleTab;
         const showProducts = !isBundleTab;
 
         const displayedBundles = showBundles ? filteredBundles : [];

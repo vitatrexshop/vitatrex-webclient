@@ -4,11 +4,8 @@ import { Offer, OfferItem } from '../../../core/models/offer.model';
 import { Product } from '../../../core/models/product.model';
 import { CartService } from '../../../core/services/cart.service';
 import { CartDrawerService } from '../../../core/services/cart-drawer.service';
+import { environment } from '../../../../environments/environment';
 
-/**
- * Bundle / promotional offer card.
- * Handles adding the entire bundle offer as a single unit priced at offer.offerPrice.
- */
 @Component({
   selector: 'app-offer-card',
   templateUrl: './offer-card.component.html',
@@ -27,7 +24,6 @@ export class OfferCardComponent {
     private readonly router: Router
   ) {}
 
-  /** Navigate to the offer details page using the offer slug or ID. */
   goToOfferDetails(offer: Offer): void {
     const identifier = offer?.slug || offer?._id;
     if (!identifier) return;
@@ -36,7 +32,7 @@ export class OfferCardComponent {
 
   addToCart(event: Event): void {
     event.preventDefault();
-    event.stopPropagation(); // Prevent card click / navigation
+    event.stopPropagation();
     if (!this.offer || this.isAdding) return;
 
     this.isAdding = true;
@@ -51,7 +47,15 @@ export class OfferCardComponent {
     }, 1200);
   }
 
-  /** Safely extracts the product name from a populated or unpopulated OfferItem */
+  getSavings(offer: Offer): number {
+    return Math.max(0, (Number(offer?.originalPrice) || 0) - (Number(offer?.offerPrice) || 0));
+  }
+
+  getTotalBottles(offer: Offer): number {
+    if (!Array.isArray(offer?.items)) return 0;
+    return offer.items.reduce((sum, ci) => sum + Math.max(1, Number(ci?.quantity) || 1), 0);
+  }
+
   getItemProductName(item: OfferItem): string {
     if (item.product && typeof item.product === 'object') {
       return (item.product as Product).name;
@@ -59,8 +63,18 @@ export class OfferCardComponent {
     return '';
   }
 
-  /** True if at least one item has a populated Product object */
   hasPopulatedItems(): boolean {
     return this.offer?.items?.some((i) => typeof i.product === 'object') ?? false;
+  }
+
+  formatMediaUrl(url?: string): string {
+    if (!url) return '';
+    const raw = url.trim();
+    if (raw.startsWith('http://') || raw.startsWith('https://') || raw.startsWith('blob:') || raw.startsWith('assets/')) {
+      return raw;
+    }
+    if (raw.startsWith('/uploads')) return `${environment.mediaBaseUrl}${raw}`;
+    if (raw.startsWith('uploads')) return `${environment.mediaBaseUrl}/${raw}`;
+    return raw;
   }
 }

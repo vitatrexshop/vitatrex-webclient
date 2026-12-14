@@ -27,6 +27,14 @@ import { UnifiedPromotion, PromotionOffer, PromotionBundle } from '../../../../c
 import { Bundle } from '../../../../core/models/bundle.model';
 import { environment } from '../../../../../environments/environment';
 
+export interface OfferProductChip {
+  name: string;
+  shortName: string;
+  image: string;
+  variantCount: number | null;
+  quantity: number;
+}
+
 @Component({
   selector: 'app-offers-section',
   templateUrl: './offers-section.component.html',
@@ -54,6 +62,9 @@ export class OffersSectionComponent implements AfterViewInit, OnDestroy {
   promotions: UnifiedPromotion[] = [];
   addingIds = new Set<string>();
   private bundleCache = new Map<string, Bundle>();
+  private activeImageIdx = new Map<string, number>();
+  private chipsCache = new Map<string, OfferProductChip[]>();
+  private imagesCache = new Map<string, string[]>();
 
   private navTransitionTimer?: ReturnType<typeof setTimeout>;
   private resizeTimer?: ReturnType<typeof setTimeout>;
@@ -103,8 +114,6 @@ export class OffersSectionComponent implements AfterViewInit, OnDestroy {
     this.resizeObserver.observe(el);
   }
 
-  // ─── Data ─────────────────────────────────────────────────────────────────
-
   private fetchPromotions(): void {
     this.isLoading = true;
     this.cdr.detectChanges();
@@ -117,13 +126,21 @@ export class OffersSectionComponent implements AfterViewInit, OnDestroy {
       )
       .subscribe((data) => {
         this.bundleCache.clear();
+        this.chipsCache.clear();
+        this.imagesCache.clear();
+        this.activeImageIdx.clear();
+
         this.promotions = Array.isArray(data)
           ? data.filter((p) => p && p.isActive !== false)
           : [];
+
         this.promotions.forEach((p) => {
+          const id = p.id || p._id || '';
           if (p.type === 'bundle') {
-            const id = p.id || p._id || '';
             this.bundleCache.set(id, this.buildRealBundle(p));
+          } else if (p.type === 'offer') {
+            this.chipsCache.set(id, this.buildProductChips(p));
+            this.imagesCache.set(id, this.buildOfferGallery(p));
           }
         });
 
@@ -137,8 +154,6 @@ export class OffersSectionComponent implements AfterViewInit, OnDestroy {
         }
       });
   }
-
-  // ─── Swiper Slider ────────────────────────────────────────────────────────
 
   private initSwiper(): void {
     const el = this.swiperEl?.nativeElement;
@@ -222,8 +237,6 @@ export class OffersSectionComponent implements AfterViewInit, OnDestroy {
     }
   }
 
-  // ─── Debounced Navigation Handlers ────────────────────────────────────────
-
   onNextClick(event?: Event): void {
     if (event) {
       event.preventDefault();
@@ -253,8 +266,6 @@ export class OffersSectionComponent implements AfterViewInit, OnDestroy {
       this.cdr.markForCheck();
     }, duration);
   }
-
-  // ─── Offer Actions ────────────────────────────────────────────────────────
 
   goToOfferDetails(promo: UnifiedPromotion, event?: Event): void {
     if (event) event.stopPropagation();
@@ -289,7 +300,89 @@ export class OffersSectionComponent implements AfterViewInit, OnDestroy {
     }, 1200);
   }
 
-  // ─── Template Helpers ─────────────────────────────────────────────────────
+  getOfferImages(promo: UnifiedPromotion): string[] {
+    const id = promo.id || promo._id || '';
+    const cached = this.imagesCache.get(id);
+    if (cached) return cached;
+    const built = this.buildOfferGallery(promo);
+    this.imagesCache.set(id, built);
+    return built;
+  }
+
+  getActiveImageIndex(promo: UnifiedPromotion): number {
+    const id = promo.id || promo._id || '';
+    return this.activeImageIdx.get(id) ?? 0;
+  }
+
+  getActiveOfferImage(promo: UnifiedPromotion): string {
+    const imgs = this.getOfferImages(promo);
+    const idx = this.getActiveImageIndex(promo);
+    return imgs[idx] || imgs[0] || promo.image || '';
+  }
+
+  selectOfferImage(promo: UnifiedPromotion, index: number, event: Event): void {
+    event.preventDefault();
+    event.stopPropagation();
+    const id = promo.id || promo._id || '';
+    this.activeImageIdx.set(id, index);
+    this.cdr.markForCheck();
+  }
+
+  getOfferProductChips(promo: UnifiedPromotion): OfferProductChip[] {
+    const id = promo.id || promo._id || '';
+    const cached = this.chipsCache.get(id);
+    if (cached) return cached;
+    if (promo.type !== 'offer') return [];
+    const built = this.buildProductChips(promo);
+    this.chipsCache.set(id, built);
+    return built;
+  }
+
+  getTotalOfferBottles(promo: UnifiedPromotion): number {
+    if (promo.type !== 'offer' || !Array.isArray(promo.items)) return 0;
+    return promo.items.reduce((sum, ci) => sum + Math.max(1, Number(ci?.quantity) || 1), 0);
+  }
+
+  getOfferSavings(promo: UnifiedPromotion): number {
+    return Math.max(0, (Number(promo.originalPrice) || 0) - (Number(promo.discountedPrice) || 0));
+  }
+
+  private buildOfferGallery(promo: UnifiedPromotion): string[] {
+    const list: string[] = [];
+    const seen = new Set<string>();
+    const candidates = [promo.image, ...(Array.isArray(promo.images) ? promo.images : [])];
+    for (const raw of candidates) {
+      const trimmed = String(raw || '').trim();
+      if (trimmed && !seen.has(trimmed)) {
+        seen.add(trimmed);
+        list.push(trimmed);
+      }
+    }
+    return list;
+  }
+
+  private buildProductChips(promo: PromotionOffer): OfferProductChip[] {
+    if (!Array.isArray(promo.items)) return [];
+    const chips: OfferProductChip[] = [];
+    for (const ci of promo.items) {
+      if (!ci?.product || typeof ci.product !== 'object') continue;
+      const prod: any = ci.product;
+      const fullName = String(prod.name || '').trim();
+      if (!fullName) continue;
+      const shortName = fullName.replace(/^vitatrex\s+/i, '').trim() || fullName;
+      const img = String(prod.image || (Array.isArray(prod.images) ? prod.images[0] : '') || '').trim();
+      const fallbackVariant = Array.isArray(prod.variants) && prod.variants.length > 0 ? prod.variants[0]?.count : null;
+      const resolvedCount = Number(ci.variantCount) || Number(fallbackVariant) || null;
+      chips.push({
+        name: fullName,
+        shortName,
+        image: img,
+        variantCount: resolvedCount,
+        quantity: Math.max(1, Number(ci.quantity) || 1),
+      });
+    }
+    return chips;
+  }
 
   asRealBundle(promo: UnifiedPromotion): Bundle {
     const id = promo.id || promo._id || '';

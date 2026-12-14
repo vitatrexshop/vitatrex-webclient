@@ -24,6 +24,7 @@ import {
 } from '../../core/models/order.model';
 import { Product } from '../../core/models/product.model';
 import { generateWhatsAppLink, STORE_WA_NUMBER } from '../../core/utils/whatsapp.util';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-order-success',
@@ -231,8 +232,14 @@ export class OrderSuccessComponent implements OnInit {
 
   getProductName(item: OrderItem): string {
     if (!item) return 'Vitatrex';
+    if (item.itemType === 'OFFER' && item.offerTitle) {
+      return item.offerTitle;
+    }
     if (item.offer && typeof item.offer === 'object' && item.offer.title) {
       return item.offer.title;
+    }
+    if (item.offerTitle) {
+      return item.offerTitle;
     }
     if (typeof item.product === 'object' && item.product && (item.product as Product).name) {
       return (item.product as Product).name;
@@ -242,13 +249,28 @@ export class OrderSuccessComponent implements OnInit {
 
   getProductImage(item: OrderItem): string {
     if (!item) return 'assets/images/hero-fallback.webp';
-    if (item.offer && typeof item.offer === 'object' && item.offer.image) {
-      return item.offer.image;
+    let rawUrl = '';
+    if (item.itemType === 'OFFER' && item.offerImage) {
+      rawUrl = item.offerImage;
+    } else if (item.offer && typeof item.offer === 'object' && item.offer.image) {
+      rawUrl = item.offer.image;
+    } else if (item.offerImage) {
+      rawUrl = item.offerImage;
+    } else if (typeof item.product === 'object' && item.product && (item.product as Product).image) {
+      rawUrl = (item.product as Product).image;
     }
-    if (typeof item.product === 'object' && item.product && (item.product as Product).image) {
-      return (item.product as Product).image;
+    if (!rawUrl) return 'assets/images/hero-fallback.webp';
+    const trimmed = rawUrl.trim();
+    if (trimmed.startsWith('http') || trimmed.startsWith('blob:') || trimmed.startsWith('assets/')) {
+      return trimmed;
     }
-    return 'assets/images/hero-fallback.webp';
+    if (trimmed.startsWith('/uploads')) {
+      return `${environment.mediaBaseUrl}${trimmed}`;
+    }
+    if (trimmed.startsWith('uploads')) {
+      return `${environment.mediaBaseUrl}/${trimmed}`;
+    }
+    return trimmed;
   }
 
   getEstimatedDelivery(createdAt?: string): string {

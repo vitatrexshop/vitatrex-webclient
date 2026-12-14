@@ -10,15 +10,25 @@ import {
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
-import { combineLatest, of, Subject } from 'rxjs';
+import { Subject, of } from 'rxjs';
 import { catchError, takeUntil } from 'rxjs/operators';
 import { CartService } from '../../../core/services/cart.service';
 import { CartDrawerService } from '../../../core/services/cart-drawer.service';
 import { OfferService } from '../../../core/services/offer.service';
+import { CartItem } from '../../../core/models/cart.model';
 import { Offer } from '../../../core/models/offer.model';
 import { environment } from '../../../../environments/environment';
 
-const DISMISS_KEY = 'vitatrix_upsell_dismissed';
+const DISMISS_STORAGE_KEY = 'vitatrix_upsell_dismissed_signatures';
+
+interface NormalizedCartProduct {
+  id: string;
+  slug: string;
+  name: string;
+  normalizedName: string;
+  variantCounts: Set<number>;
+  quantity: number;
+}
 
 @Component({
   selector: 'app-upsell-banner',
@@ -30,8 +40,16 @@ export class UpsellBannerComponent implements OnInit, OnDestroy {
   @Input() context: 'drawer' | 'checkout' = 'drawer';
 
   suggestedOffer: Offer | null = null;
+  matchedProductNames: string[] = [];
   isVisible = false;
   isLoading = true;
+
+  private offers: Offer[] = [];
+  private offersLoaded = false;
+  private offersLoadingInFlight = false;
+  private latestCartItems: CartItem[] = [];
+  private currentCartSignature = '';
+  private dismissedSignatures = new Set<string>();
 
   private readonly cartService = inject(CartService);
   private readonly cartDrawerService = inject(CartDrawerService);
@@ -44,89 +62,58 @@ export class UpsellBannerComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     if (!isPlatformBrowser(this.platformId)) return;
 
-    if (this.isSessionDismissed()) {
-      this.isVisible = false;
-      this.isLoading = false;
-      this.cdr.markForCheck();
-      return;
-    }
+    this.restoreDismissedSignatures();
+    this.fetchOffers();
 
-    combineLatest([
-      this.cartService.showUpsell$,
-      this.offerService.getOffers().pipe(catchError(() => of([] as Offer[]))),
-    ])
+    this.cartService.cartItems$
       .pipe(takeUntil(this.destroy$))
-      .subscribe(([shouldShow, offers]) => {
-        this.isLoading = false;
-        if (!shouldShow || this.isSessionDismissed()) {
-          this.isVisible = false;
-          this.suggestedOffer = null;
-          this.cdr.markForCheck();
-          return;
+      .subscribe((items) => {
+        this.latestCartItems = items || [];
+        if (!this.offersLoaded && !this.offersLoadingInFlight) {
+          this.fetchOffers();
         }
+        this.evaluateUpsell();
+      });
 
-        const now = Date.now();
-        const cartItems = this.cartService.snapshot;
-        const cartProductIds = new Set(
-          cartItems
-            .filter((i) => !i.isBundle && !i.isOffer)
-            .map((i) => i.product._id)
-        );
-
-        const activeOffers = (offers || []).filter((o) => {
-          if (!o.isActive) return false;
-          if (o.startDate && new Date(o.startDate).getTime() > now) return false;
-          if (o.endDate && new Date(o.endDate).getTime() < now) return false;
-          return true;
-        });
-
-        const maxPrice = activeOffers.reduce((m, o) => Math.max(m, o.offerPrice), 0);
-
-        const scored = activeOffers.map((offer) => {
-          let score = 0;
-
-          const hasCartProduct = (offer.items || []).some((item) => {
-            if (!item?.product) return false;
-            const id = typeof item.product === 'string' ? item.product : item.product._id;
-            return cartProductIds.has(id);
-          });
-          if (hasCartProduct) score += 3;
-
-          if (maxPrice > 0) score += 2 * (offer.offerPrice / maxPrice);
-
-          if (offer.badgeText) score += 1;
-
-          return { offer, score };
-        });
-
-        scored.sort((a, b) => b.score - a.score);
-
-        this.suggestedOffer = scored[0]?.offer ?? null;
-        this.isVisible = !!this.suggestedOffer;
-        this.cdr.markForCheck();
+    this.cartDrawerService.isOpen$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((isOpen) => {
+        if (isOpen && !this.offersLoaded && !this.offersLoadingInFlight) {
+          this.fetchOffers();
+        } else if (isOpen) {
+          this.evaluateUpsell();
+        }
       });
   }
 
   dismiss(): void {
-    if (isPlatformBrowser(this.platformId)) {
-      sessionStorage.setItem(DISMISS_KEY, '1');
+    if (this.currentCartSignature) {
+      this.dismissedSignatures.add(this.currentCartSignature);
+      this.persistDismissedSignatures();
     }
     this.isVisible = false;
     this.suggestedOffer = null;
+    this.matchedProductNames = [];
     this.cdr.markForCheck();
   }
 
   goToOffer(): void {
     if (!this.suggestedOffer) return;
-    const slug = this.suggestedOffer.slug;
+    const targetIdentifier = this.suggestedOffer.slug || this.suggestedOffer._id;
+    if (!targetIdentifier) return;
     if (this.context === 'drawer') {
       this.cartDrawerService.close();
     }
-    this.router.navigate(['/offers', slug]);
+    this.router.navigate(['/offers', targetIdentifier]);
   }
 
   getSavings(offer: Offer): number {
-    return Math.max(0, offer.originalPrice - offer.offerPrice);
+    return Math.max(0, (Number(offer.originalPrice) || 0) - (Number(offer.offerPrice) || 0));
+  }
+
+  getTotalBottles(offer: Offer): number {
+    if (!Array.isArray(offer?.items)) return 0;
+    return offer.items.reduce((sum, item) => sum + Math.max(1, Number(item?.quantity) || 1), 0);
   }
 
   formatImage(url?: string): string {
@@ -138,9 +125,239 @@ export class UpsellBannerComponent implements OnInit, OnDestroy {
     return raw;
   }
 
-  private isSessionDismissed(): boolean {
-    if (!isPlatformBrowser(this.platformId)) return false;
-    return sessionStorage.getItem(DISMISS_KEY) === '1';
+  private fetchOffers(): void {
+    this.offersLoadingInFlight = true;
+    this.offerService
+      .getOffers()
+      .pipe(
+        catchError(() => of(null)),
+        takeUntil(this.destroy$)
+      )
+      .subscribe((result) => {
+        this.offersLoadingInFlight = false;
+        this.isLoading = false;
+        if (Array.isArray(result)) {
+          this.offers = result;
+          this.offersLoaded = true;
+        }
+        this.evaluateUpsell();
+      });
+  }
+
+  private evaluateUpsell(): void {
+    const items = this.latestCartItems || [];
+    const cartOfferIds = new Set<string>();
+    const productMap = new Map<string, NormalizedCartProduct>();
+    let totalIndividualUnits = 0;
+
+    for (const item of items) {
+      if (this.isDealCartItem(item)) {
+        const offerId = item.offerMeta?.offerId || String(item.product?._id || '').replace(/^offer_/, '');
+        if (offerId) {
+          cartOfferIds.add(offerId);
+        }
+        continue;
+      }
+
+      const qty = Math.max(0, Math.floor(Number(item.quantity) || 0));
+      if (qty <= 0) continue;
+
+      totalIndividualUnits += qty;
+
+      const rawProd: any = item.product || {};
+      const id = String(rawProd._id || rawProd.id || '').trim();
+      const slug = String(rawProd.slug || '').trim().toLowerCase();
+      const name = String(rawProd.name || '').trim();
+      const normalizedName = this.normalizeText(name);
+      const mapKey = id || slug || normalizedName;
+      if (!mapKey) continue;
+
+      const variantCount = Number(item.selectedVariant?.count) || 0;
+      const existing = productMap.get(mapKey);
+      if (existing) {
+        existing.quantity += qty;
+        if (variantCount > 0) {
+          existing.variantCounts.add(variantCount);
+        }
+      } else {
+        const counts = new Set<number>();
+        if (variantCount > 0) {
+          counts.add(variantCount);
+        }
+        productMap.set(mapKey, {
+          id,
+          slug,
+          name,
+          normalizedName,
+          variantCounts: counts,
+          quantity: qty,
+        });
+      }
+    }
+
+    const selectedProducts = Array.from(productMap.values());
+    this.currentCartSignature = selectedProducts
+      .map((p) => p.id || p.slug || p.normalizedName)
+      .sort()
+      .join(',');
+
+    if (
+      totalIndividualUnits < 2 ||
+      selectedProducts.length === 0 ||
+      !this.currentCartSignature ||
+      this.dismissedSignatures.has(this.currentCartSignature)
+    ) {
+      this.hideBanner();
+      return;
+    }
+
+    const activeOffers = (this.offers || []).filter(
+      (offer) => Boolean(offer && offer.isActive && !cartOfferIds.has(offer._id))
+    );
+
+    if (activeOffers.length === 0) {
+      this.hideBanner();
+      return;
+    }
+
+    const candidates: { offer: Offer; matchedNames: string[]; score: number }[] = [];
+
+    for (const offer of activeOffers) {
+      const matchedMap = new Map<string, NormalizedCartProduct>();
+      let variantMatches = 0;
+
+      for (const offerItem of offer.items || []) {
+        const matchedProduct = this.findMatchingCartProduct(offerItem?.product, selectedProducts);
+        if (!matchedProduct) continue;
+
+        const key = matchedProduct.id || matchedProduct.slug || matchedProduct.normalizedName;
+        matchedMap.set(key, matchedProduct);
+
+        const offerVariantCount = Number(offerItem?.variantCount) || 0;
+        if (offerVariantCount > 0 && matchedProduct.variantCounts.has(offerVariantCount)) {
+          variantMatches += 1;
+        }
+      }
+
+      if (matchedMap.size === 0) continue;
+
+      const matchedList = Array.from(matchedMap.values());
+      const matchedUnits = matchedList.reduce((sum, p) => sum + p.quantity, 0);
+      const matchedNames = matchedList.map((p) => p.name).filter(Boolean);
+      const discountScore = (Number(offer.discountPercentage) || 0) * 0.1;
+      const savingsScore = Math.min(20, this.getSavings(offer) * 0.01);
+
+      const score =
+        matchedMap.size * 100 +
+        matchedUnits * 15 +
+        variantMatches * 10 +
+        discountScore +
+        savingsScore;
+
+      candidates.push({ offer, matchedNames, score });
+    }
+
+    if (candidates.length === 0) {
+      this.hideBanner();
+      return;
+    }
+
+    candidates.sort((a, b) => b.score - a.score);
+    const best = candidates[0];
+
+    this.suggestedOffer = best.offer;
+    this.matchedProductNames = best.matchedNames;
+    this.isVisible = true;
+    this.cdr.markForCheck();
+  }
+
+  private findMatchingCartProduct(
+    offerProduct: unknown,
+    cartProducts: NormalizedCartProduct[]
+  ): NormalizedCartProduct | undefined {
+    if (!offerProduct) return undefined;
+
+    if (typeof offerProduct === 'string') {
+      const targetId = offerProduct.trim();
+      if (!targetId) return undefined;
+      const normalizedTarget = this.normalizeText(targetId);
+      return cartProducts.find(
+        (cp) =>
+          cp.id === targetId ||
+          cp.slug === targetId.toLowerCase() ||
+          cp.normalizedName === normalizedTarget
+      );
+    }
+
+    if (typeof offerProduct === 'object') {
+      const prodObj = offerProduct as Record<string, unknown>;
+      const targetId = String(prodObj['_id'] || prodObj['id'] || '').trim();
+      const targetSlug = String(prodObj['slug'] || '').trim().toLowerCase();
+      const targetName = this.normalizeText(String(prodObj['name'] || ''));
+
+      return cartProducts.find(
+        (cp) =>
+          (Boolean(targetId) && cp.id === targetId) ||
+          (Boolean(targetSlug) && cp.slug === targetSlug) ||
+          (Boolean(targetName) && cp.normalizedName === targetName)
+      );
+    }
+
+    return undefined;
+  }
+
+  private isDealCartItem(item: CartItem): boolean {
+    const rawId = String(item.product?._id || '');
+    return (
+      Boolean(item.isBundle) ||
+      Boolean(item.isOffer) ||
+      Boolean(item.bundleMeta) ||
+      Boolean(item.offerMeta) ||
+      rawId.startsWith('offer_') ||
+      rawId.startsWith('bundle_')
+    );
+  }
+
+  private normalizeText(value: string): string {
+    return String(value || '')
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, ' ');
+  }
+
+  private hideBanner(): void {
+    this.isVisible = false;
+    this.suggestedOffer = null;
+    this.matchedProductNames = [];
+    this.cdr.markForCheck();
+  }
+
+  private restoreDismissedSignatures(): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    try {
+      const raw = sessionStorage.getItem(DISMISS_STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        parsed.forEach((sig) => {
+          if (typeof sig === 'string' && sig) {
+            this.dismissedSignatures.add(sig);
+          }
+        });
+      }
+    } catch {
+      this.dismissedSignatures.clear();
+    }
+  }
+
+  private persistDismissedSignatures(): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    try {
+      sessionStorage.setItem(
+        DISMISS_STORAGE_KEY,
+        JSON.stringify(Array.from(this.dismissedSignatures))
+      );
+    } catch {}
   }
 
   ngOnDestroy(): void {

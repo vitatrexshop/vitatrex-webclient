@@ -54,12 +54,17 @@ export interface CustomerInfo {
  */
 export interface OrderItem {
   _id?: string;
+  itemType?: 'PRODUCT' | 'OFFER';
   product?: string | Product;
   offer?: string | any;
-  /** The gummy count of the selected variant (e.g. 60). Optional for offers. */
+  offerId?: string | null;
+  offerTitle?: string | null;
+  offerImage?: string | null;
+  includedItems?: string[];
+  includedSummary?: string | null;
+  isGift?: boolean;
   variantCount?: number;
   quantity: number;
-  /** Price snapshot captured at time of order — never changes retroactively */
   price: number;
 }
 

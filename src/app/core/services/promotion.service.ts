@@ -62,6 +62,7 @@ export class PromotionService {
         description: item.description || '',
         badgeText: item.badgeText ?? null,
         image: item.image || '',
+        images: Array.isArray(item.images) ? item.images : [],
         originalPrice,
         discountedPrice,
         bundlePrice: discountedPrice,
@@ -85,6 +86,7 @@ export class PromotionService {
         description: item.description || '',
         badgeText: item.badgeText ?? null,
         image: item.image || '',
+        images: Array.isArray(item.images) ? item.images : [],
         originalPrice,
         discountedPrice,
         offerPrice: discountedPrice,
@@ -117,6 +119,7 @@ export class PromotionService {
           description: o.description,
           badgeText: o.badgeText,
           image: o.image,
+          images: o.images || [],
           originalPrice: o.originalPrice,
           discountedPrice: o.offerPrice,
           offerPrice: o.offerPrice,
@@ -152,7 +155,7 @@ export class PromotionService {
           updatedAt: b.updatedAt,
         }));
 
-        return [...normalizedBundles, ...normalizedOffers];
+        return [...normalizedOffers, ...normalizedBundles];
       })
     );
   }

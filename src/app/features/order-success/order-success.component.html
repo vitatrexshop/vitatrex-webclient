@@ -132,9 +132,14 @@
             <div class="item-details">
               <h3 class="item-name">{{ getProductName(item) }}</h3>
               <div class="item-meta">
-                <span class="item-variant" *ngIf="item.variantCount">{{ item.variantCount }} {{ languageService.currentLang === 'ar' ? 'قطعة' : 'pieces' }}</span>
+                <span class="item-variant" *ngIf="item.variantCount && item.itemType !== 'OFFER'">{{ item.variantCount }} {{ languageService.currentLang === 'ar' ? 'قطعة' : 'pieces' }}</span>
+                <span class="item-variant" *ngIf="item.itemType === 'OFFER'">{{ languageService.currentLang === 'ar' ? 'باقة عرض' : 'Offer Bundle' }}</span>
+                <span class="item-variant" *ngIf="item.isGift">{{ languageService.currentLang === 'ar' ? '🎁 هدية مجانية' : '🎁 Free Gift' }}</span>
                 <span class="item-qty">× {{ item.quantity }}</span>
               </div>
+              <p class="item-included" *ngIf="item.includedSummary" style="font-size: 0.76rem; color: #64748b; margin: 4px 0 0;">
+                {{ item.includedSummary }}
+              </p>
             </div>
             <div class="item-total-price">
               {{ (item.price * item.quantity) | number }}

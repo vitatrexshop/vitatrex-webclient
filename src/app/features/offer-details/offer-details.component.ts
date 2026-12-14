@@ -4,6 +4,7 @@ import {
   Component,
   OnInit,
   DestroyRef,
+  HostListener,
   inject,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -16,7 +17,6 @@ import { CartService } from '../../core/services/cart.service';
 import { CartDrawerService } from '../../core/services/cart-drawer.service';
 import { environment } from '../../../environments/environment';
 
-/** Simple MongoDB ObjectId validator — 24 hex chars */
 const isObjectId = (s: string): boolean => /^[a-f\d]{24}$/i.test(s);
 
 const DEMO_OFFERS: Record<string, Offer> = {
@@ -26,6 +26,7 @@ const DEMO_OFFERS: Record<string, Offer> = {
     slug: 'immunity-shield-offer',
     description: 'تركيبة الزنك وفيتامين C مع خلاصة الفواكه الطبيعية لتعزيز مقاومة الجسم ودعم المناعة',
     image: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=1200&q=85',
+    images: [],
     badgeText: 'وفر أكثر',
     items: [
       {
@@ -44,6 +45,7 @@ const DEMO_OFFERS: Record<string, Offer> = {
           createdAt: '2026-01-01',
           updatedAt: '2026-01-01',
         } as unknown as Product,
+        variantCount: 60,
         quantity: 2,
       },
     ],
@@ -62,6 +64,7 @@ const DEMO_OFFERS: Record<string, Offer> = {
     slug: 'sleep-well-relaxation-offer',
     description: 'مزيج الميلاتونين النقي والبابونج واللافندر لنوم عميق وهادئ واستيقاظ بكامل الحيوية',
     image: 'https://images.unsplash.com/photo-1576602976047-174e57a47881?auto=format&fit=crop&w=1200&q=85',
+    images: [],
     badgeText: 'وفر 30%',
     items: [
       {
@@ -80,6 +83,7 @@ const DEMO_OFFERS: Record<string, Offer> = {
           createdAt: '2026-01-01',
           updatedAt: '2026-01-01',
         } as unknown as Product,
+        variantCount: 60,
         quantity: 2,
       },
     ],
@@ -115,6 +119,8 @@ export class OfferDetailsComponent implements OnInit {
   isLoading = true;
   isAdding = false;
   error: string | null = null;
+  selectedImageIndex = 0;
+  isLightboxOpen = false;
 
   ngOnInit(): void {
     this.route.paramMap
@@ -129,9 +135,6 @@ export class OfferDetailsComponent implements OnInit {
           this.error = null;
           this.cdr.markForCheck();
 
-          // The public backend route is GET /offers/:slug (slug-only lookup).
-          // If the param looks like a MongoDB ObjectId, try getOfferById first,
-          // otherwise go straight to getOfferBySlug.
           const fetch$ = isObjectId(param)
             ? this.offerService.getOfferById(param).pipe(
                 catchError(() => this.offerService.getOfferBySlug(param))
@@ -154,9 +157,66 @@ export class OfferDetailsComponent implements OnInit {
       )
       .subscribe((offer) => {
         this.offer = offer;
+        this.selectedImageIndex = 0;
+        this.isLightboxOpen = false;
         this.isLoading = false;
         this.cdr.markForCheck();
       });
+  }
+
+  get galleryImages(): string[] {
+    if (!this.offer) return [];
+    const rawList = [this.offer.image, ...(this.offer.images || [])]
+      .filter((u): u is string => Boolean(u && typeof u === 'string' && u.trim()))
+      .map((u) => this.formatMediaUrl(u));
+    return Array.from(new Set(rawList));
+  }
+
+  get activeImage(): string {
+    const imgs = this.galleryImages;
+    if (imgs.length === 0) return '';
+    return imgs[this.selectedImageIndex] || imgs[0];
+  }
+
+  selectImage(index: number): void {
+    if (index >= 0 && index < this.galleryImages.length) {
+      this.selectedImageIndex = index;
+      this.cdr.markForCheck();
+    }
+  }
+
+  prevImage(event?: Event): void {
+    event?.stopPropagation();
+    const total = this.galleryImages.length;
+    if (total <= 1) return;
+    this.selectedImageIndex = (this.selectedImageIndex - 1 + total) % total;
+    this.cdr.markForCheck();
+  }
+
+  nextImage(event?: Event): void {
+    event?.stopPropagation();
+    const total = this.galleryImages.length;
+    if (total <= 1) return;
+    this.selectedImageIndex = (this.selectedImageIndex + 1) % total;
+    this.cdr.markForCheck();
+  }
+
+  openLightbox(): void {
+    if (!this.activeImage) return;
+    this.isLightboxOpen = true;
+    this.cdr.markForCheck();
+  }
+
+  closeLightbox(): void {
+    this.isLightboxOpen = false;
+    this.cdr.markForCheck();
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.isLightboxOpen) {
+      this.closeLightbox();
+    }
   }
 
   addToCart(): void {
@@ -177,12 +237,10 @@ export class OfferDetailsComponent implements OnInit {
     window.history.length > 1 ? window.history.back() : this.router.navigate(['/']);
   }
 
-  /** Resolve item product name from populated or ID-only OfferItem */
   getProductName(item: OfferItem): string {
     return typeof item.product === 'object' ? (item.product as Product).name : '';
   }
 
-  /** Resolve item product image */
   getProductImage(item: OfferItem): string {
     if (typeof item.product === 'object') {
       const img = (item.product as Product).image ?? '';
@@ -191,7 +249,16 @@ export class OfferDetailsComponent implements OnInit {
     return '';
   }
 
-  /** Discount percentage — use backend field or derive */
+  getItemVariantCount(item: OfferItem): number | null {
+    if (item.variantCount && item.variantCount > 0) {
+      return item.variantCount;
+    }
+    if (typeof item.product === 'object' && item.product) {
+      return (item.product as Product).variants?.[0]?.count || null;
+    }
+    return null;
+  }
+
   get savingsPercent(): number {
     if (!this.offer) return 0;
     if (this.offer.discountPercentage) return this.offer.discountPercentage;

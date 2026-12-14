@@ -13,6 +13,7 @@ export interface PromotionBase {
   description?: string;
   badgeText?: string | null;
   image?: string;
+  images?: string[];
   originalPrice: number;
   discountedPrice: number;
   offerPrice?: number;
