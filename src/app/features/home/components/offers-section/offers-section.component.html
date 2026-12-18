@@ -80,7 +80,7 @@
       </div>
     </div>
 
-    <div #swiperEl class="swiper offers-swiper" dir="rtl">
+    <div #swiperEl class="swiper offers-swiper" [attr.dir]="isRtl ? 'rtl' : 'ltr'">
       <div class="swiper-wrapper">
         <article
           *ngFor="let item of promotions; trackBy: trackById; let i = index"

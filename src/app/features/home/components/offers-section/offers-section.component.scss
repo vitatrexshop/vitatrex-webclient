@@ -411,8 +411,7 @@
     gap: 14px;
     padding: 18px 18px 20px;
     box-sizing: border-box;
-    text-align: right;
-    direction: rtl;
+    text-align: start;
     font-family: 'Readex Pro', 'IBM Plex Sans Arabic', sans-serif;
 
     @media (min-width: 880px) {
@@ -569,8 +568,7 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      direction: ltr;
-      text-align: right;
+      text-align: start;
     }
 
     &__meta {
@@ -727,6 +725,10 @@
     .details-chevron {
       flex-shrink: 0;
       transition: transform 0.22s ease;
+
+      [dir="ltr"] & {
+        transform: rotate(180deg);
+      }
     }
 
     &:hover {

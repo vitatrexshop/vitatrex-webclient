@@ -15,6 +15,7 @@
     "CLOSE": "Close",
     "BACK": "Back",
     "BACK_HOME": "Back to Home",
+    "PREV": "Previous",
     "NEXT": "Next",
     "CONFIRM": "Confirm",
     "SAVE": "Save",
@@ -52,6 +53,7 @@
     "SEARCH": "Search"
   },
   "ANNOUNCEMENT": {
+    "BAR_LABEL": "Announcements and special offers",
     "PROMO_1": "Limited-Time Exclusive Discounts",
     "PROMO_2": "100% Certified Natural Ingredients",
     "PROMO_3": "Crafted to the Highest Quality Standards"
@@ -848,7 +850,9 @@
     "PLAY": "Play",
     "PAUSE": "Pause",
     "MUTE": "Mute",
-    "UNMUTE": "Unmute"
+    "UNMUTE": "Unmute",
+    "STATEMENT_TITLE": "Natural Vitamins Your Kids Love Every Day",
+    "STATEMENT_DESC": "Delicious taste packed with essential nutrients to support immunity, growth, and daily energy — 100% safe and preservative-free."
   },
   "VIDEO_STORIES": {
     "SECTION_ARIA": "Vitatrex Stories & Reels",
@@ -866,7 +870,9 @@
     "FREE_SHIPPING_AVAILABLE": "Free shipping eligible",
     "DISCOUNT_ITEM": "{{pct}}% off",
     "NEW_TAG": "⚡ New",
-    "OFFER_SAVE_BADGE": "Save {{pct}}% 🎉"
+    "OFFER_SAVE_BADGE": "Save {{pct}}% 🎉",
+    "SAVE_PERCENT": "Save {{percent}}%",
+    "SHOP_NOW": "Shop Now"
   },
   "HTTP_ERRORS": {
     "E400": "Invalid request. Please check your entered details.",

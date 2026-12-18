@@ -73,8 +73,24 @@ export class OffersSectionComponent implements AfterViewInit, OnDestroy {
   private resizeTimer?: ReturnType<typeof setTimeout>;
   private resizeObserver?: ResizeObserver;
 
+  get isRtl(): boolean {
+    return this.languageService.isRtl;
+  }
+
   constructor(@Inject(PLATFORM_ID) platformId: object) {
     this.isBrowser = isPlatformBrowser(platformId);
+    this.languageService.currentLang$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((lang) => {
+        this.chipsCache.clear();
+        if (this.isBrowser && this.swiper && !this.swiper.destroyed) {
+          this.ngZone.runOutsideAngular(() => {
+            this.swiper?.changeLanguageDirection(lang === 'ar' ? 'rtl' : 'ltr');
+            this.swiper?.update();
+          });
+        }
+        this.cdr.markForCheck();
+      });
   }
 
   ngAfterViewInit(): void {
@@ -408,6 +424,7 @@ export class OffersSectionComponent implements AfterViewInit, OnDestroy {
       description: b.description || '',
       image: b.image || '',
       badgeText: b.badgeText ?? null,
+      translations: b.translations,
       paidProducts: paid,
       giftProducts: gift,
       bundlePrice: b.bundlePrice ?? b.discountedPrice ?? 0,

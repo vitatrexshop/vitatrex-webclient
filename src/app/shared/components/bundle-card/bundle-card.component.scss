@@ -576,16 +576,11 @@
 }
 
 .bc-rib-v {
-  inset-inline-start: 50%;
+  left: 50%;
   inset-block: 0;
   width: 15%;
   transform: translateX(-50%);
   transform-origin: 50% 0;
-}
-
-:host-context([dir="rtl"]) .bc-rib-v,
-[dir="rtl"] .bc-rib-v {
-  transform: translateX(50%);
 }
 
 .bc-rib-hz {
@@ -598,15 +593,10 @@
 
 .bc-bow {
   position: absolute;
-  inset-inline-start: 50%;
-  inset-block-start: 49.5%;
+  left: 50%;
+  top: 49.5%;
   width: 60%;
   transform: translate(-50%, -50%);
-}
-
-:host-context([dir="rtl"]) .bc-bow,
-[dir="rtl"] .bc-bow {
-  transform: translate(50%, -50%);
 }
 
 // ── Price Bar & CTA ──────────────────────────────────────────────────────────
