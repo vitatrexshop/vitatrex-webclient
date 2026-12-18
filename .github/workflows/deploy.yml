@@ -4,6 +4,11 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-webclient-ftp
+  cancel-in-progress: false
 
 jobs:
   build-and-deploy:
@@ -34,6 +39,7 @@ jobs:
           password: ${{ secrets.FTP_PASSWORD }}
           local-dir: ./dist/vitatrix_webclient/
           server-dir: /domains/vitatrexshop.com/public_html/
+          timeout: 120000
           exclude: |
             **/.git*
             **/.git*/**
