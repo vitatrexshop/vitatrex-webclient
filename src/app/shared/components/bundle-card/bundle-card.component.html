@@ -4,7 +4,7 @@
   *ngIf="modalBundle"
   (click)="onOverlayClick($event)"
   role="dialog"
-  [attr.aria-label]="modalBundle.title"
+  [attr.aria-label]="modalBundle | l10n:'title'"
   aria-modal="true"
   [attr.dir]="languageService.currentLang === 'ar' ? 'rtl' : 'ltr'"
 >
@@ -112,9 +112,9 @@
 
     <!-- Header -->
     <div class="bc-top">
-      <span class="bc-tg">{{ bundle.badgeText || ('BUNDLE_BUILDER.FEATURED_TAG' | translate) }}</span>
-      <h3 class="bc-title">{{ bundle.title }}</h3>
-      <p class="bc-desc" *ngIf="bundle.description">{{ bundle.description }}</p>
+      <span class="bc-tg">{{ bundle | l10n:'badgeText':('BUNDLE_BUILDER.FEATURED_TAG' | translate) }}</span>
+      <h3 class="bc-title">{{ bundle | l10n:'title' }}</h3>
+      <p class="bc-desc" *ngIf="bundle | l10n:'description' as bundleDesc">{{ bundleDesc }}</p>
     </div>
 
     <!-- Live Status Line + 3-Segment Progress Bar -->

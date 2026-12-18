@@ -18,6 +18,8 @@ import { gsap } from 'gsap';
 import { ProductService } from '../../../../core/services/product.service';
 import { Product, Variant } from '../../../../core/models/product.model';
 import { TranslateService } from '@ngx-translate/core';
+import { LanguageCode } from '../../../../core/services/language.service';
+import { localizeArray, localizeField } from '../../../../core/utils/localize.util';
 import { CartService } from '../../../../core/services/cart.service';
 import { CartDrawerService } from '../../../../core/services/cart-drawer.service';
 import { ToastService } from '../../../../core/services/toast.service';
@@ -189,12 +191,20 @@ export class FlavorSwitcherComponent implements OnInit, AfterViewInit, OnDestroy
     });
   }
 
+  getLocalizedBenefits(product: Product): string[] {
+    const lang = (this.translate.currentLang || 'ar') as LanguageCode;
+    return localizeArray(product, 'benefits', lang);
+  }
+
   addToCart(event: MouseEvent): void {
     if (!this.activeProduct || !this.activeVariant) return;
     this.cartService.addToCart(this.activeProduct, this.activeVariant, 1);
     this.flyToCartService.fly(event, this.getEmoji());
+    const lang = (this.translate.currentLang || 'ar') as LanguageCode;
     this.toastService.show(
-      this.translate.instant('PRODUCT.ADDED_TO_CART', { name: this.activeProduct.name }),
+      this.translate.instant('PRODUCT.ADDED_TO_CART', {
+        name: localizeField(this.activeProduct, 'name', lang),
+      }),
       'success'
     );
     this.cartDrawerService.open();

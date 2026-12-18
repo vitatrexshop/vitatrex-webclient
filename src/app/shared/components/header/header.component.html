@@ -185,10 +185,10 @@
               class="search-drop-item"
             >
               <div class="search-drop-thumb">
-                <img [src]="item.image" [alt]="item.name" loading="lazy" />
+                <img [src]="item.image" [alt]="item | l10n:'name'" loading="lazy" />
               </div>
               <div class="search-drop-info">
-                <div class="search-drop-name" [innerHTML]="item.name | highlight:searchControl.value"></div>
+                <div class="search-drop-name" [innerHTML]="(item | l10n:'name') | highlight:searchControl.value"></div>
                 <div class="search-drop-meta">
                   <span class="search-drop-price">{{ item.variants[0].price }} EGP</span>
                   <span class="search-drop-badge" *ngIf="item.isBestSeller">Best Seller</span>
@@ -366,9 +366,9 @@
               (click)="navigateToProduct(item.slug)"
               class="mobile-search-drop-item"
             >
-              <img [src]="item.image" [alt]="item.name" loading="lazy" />
+              <img [src]="item.image" [alt]="item | l10n:'name'" loading="lazy" />
               <div class="mobile-drop-info">
-                <span class="mobile-drop-name" [innerHTML]="item.name | highlight:searchControl.value"></span>
+                <span class="mobile-drop-name" [innerHTML]="(item | l10n:'name') | highlight:searchControl.value"></span>
                 <span class="mobile-drop-price">{{ item.variants[0].price }} EGP</span>
               </div>
             </a>

@@ -19,8 +19,10 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SettingsService } from '../../../../core/services/settings.service';
+import { LanguageService } from '../../../../core/services/language.service';
 import { HeroSettings } from '../../../../core/models/settings.model';
 import { TranslateService } from '@ngx-translate/core';
+import { localizeField } from '../../../../core/utils/localize.util';
 
 if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger);
@@ -40,6 +42,7 @@ export class HeroSliderComponent implements OnInit, OnDestroy {
   private readonly settingsService = inject(SettingsService);
   private readonly ngZone    = inject(NgZone);
   private readonly translate = inject(TranslateService);
+  private readonly languageService = inject(LanguageService);
 
   private ctx?: gsap.Context;
   private isBrowser: boolean;
@@ -59,6 +62,9 @@ export class HeroSliderComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.fetchData();
+    this.languageService.currentLang$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.cdr.markForCheck());
   }
 
   ngOnDestroy(): void {
@@ -126,8 +132,22 @@ export class HeroSliderComponent implements OnInit, OnDestroy {
     return this.optimizeCloudinaryUrl(raw, 1600);
   }
 
-  get brandName():    string { return this.heroSettings?.brandName?.trim()    || this.defaultBrandName; }
-  get slogan():       string { return this.heroSettings?.slogan?.trim()       || this.translate.instant('HERO.DESCRIPTION_DEFAULT'); }
+  get brandName(): string {
+    return localizeField(
+      this.heroSettings,
+      'brandName',
+      this.languageService.currentLang,
+      this.defaultBrandName
+    );
+  }
+  get slogan(): string {
+    return localizeField(
+      this.heroSettings,
+      'slogan',
+      this.languageService.currentLang,
+      this.translate.instant('HERO.DESCRIPTION_DEFAULT')
+    );
+  }
 
   // ════════════════════════════════════════════════════════════════
   // 🎬  GSAP SCROLL-TRIGGER ANIMATIONS (banner fruits + manifesto)

@@ -1,7 +1,7 @@
-<ng-container *ngIf="{ shipping: (shippingSettings$ | async), marquee: (marqueeSettings$ | async) } as data">
+<ng-container *ngIf="{ shipping: (shippingSettings$ | async), marquee: (marqueeSettings$ | async), items: (marqueeItems$ | async) } as data">
 
   <div
-    *ngIf="data.marquee?.isEnabled !== false && data.marquee?.items?.length"
+    *ngIf="data.marquee?.isEnabled !== false && data.items?.length"
     class="announcement-bar"
     role="banner"
     [attr.aria-label]="'ANNOUNCEMENT.BAR_LABEL' | translate"
@@ -27,7 +27,7 @@
           </span>
           <span class="sep" aria-hidden="true">✦</span>
         </ng-container>
-        <ng-container *ngFor="let item of data.marquee?.items">
+        <ng-container *ngFor="let item of data.items">
           <span class="announcement-bar__item">{{ item }}</span>
           <span class="sep" aria-hidden="true">✦</span>
         </ng-container>
@@ -43,7 +43,7 @@
           </span>
           <span class="sep" aria-hidden="true">✦</span>
         </ng-container>
-        <ng-container *ngFor="let item of data.marquee?.items">
+        <ng-container *ngFor="let item of data.items">
           <span class="announcement-bar__item">{{ item }}</span>
           <span class="sep" aria-hidden="true">✦</span>
         </ng-container>
@@ -62,7 +62,7 @@
           </span>
           <span class="sep" aria-hidden="true">✦</span>
         </ng-container>
-        <ng-container *ngFor="let item of data.marquee?.items">
+        <ng-container *ngFor="let item of data.items">
           <span class="announcement-bar__item">{{ item }}</span>
           <span class="sep" aria-hidden="true">✦</span>
         </ng-container>
@@ -78,7 +78,7 @@
           </span>
           <span class="sep" aria-hidden="true">✦</span>
         </ng-container>
-        <ng-container *ngFor="let item of data.marquee?.items">
+        <ng-container *ngFor="let item of data.items">
           <span class="announcement-bar__item">{{ item }}</span>
           <span class="sep" aria-hidden="true">✦</span>
         </ng-container>

@@ -11,6 +11,8 @@ import { catchError } from 'rxjs/operators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateService } from '@ngx-translate/core';
 import { ProductService } from '../../../../core/services/product.service';
+import { LanguageCode } from '../../../../core/services/language.service';
+import { localizeArray, localizeField } from '../../../../core/utils/localize.util';
 import { OfferService } from '../../../../core/services/offer.service';
 import { Product } from '../../../../core/models/product.model';
 import { Category } from '../../../../core/models/category.model';
@@ -97,19 +99,21 @@ export class FeaturedBannerComponent implements OnInit {
   }
 
   private fromProduct(p: Product): FeaturedItem {
+    const lang = (this.translate.currentLang || 'ar') as LanguageCode;
     const variant = p.variants?.[0];
     const category = p.category ?? 'vitamins';
+    const localizedBenefits = localizeArray(p, 'benefits', lang);
     return {
       type: 'product',
-      title: p.name,
+      title: localizeField(p, 'name', lang),
       tagline: p.isBestSeller
         ? this.translate.instant('FEATURED_BANNER.BEST_SELLER_TAG')
         : p.isFeatured
         ? this.translate.instant('FEATURED_BANNER.FEATURED_TAG')
         : this.translate.instant('FEATURED_BANNER.NATURAL_TAG'),
       description:
-        p.benefits?.slice(0, 2).join(' • ') ||
-        p.description ||
+        localizedBenefits.slice(0, 2).join(' • ') ||
+        localizeField(p, 'description', lang) ||
         this.translate.instant('FEATURED_BANNER.DEFAULT_DESC'),
       image: p.image,
       price: variant?.price ?? 0,
@@ -120,26 +124,27 @@ export class FeaturedBannerComponent implements OnInit {
         ? this.translate.instant('FEATURED_BANNER.MOST_REQUESTED')
         : this.translate.instant('FEATURED_BANNER.NEW_TAG'),
       bgColor: this.bgForCategory(category),
-      benefits: p.benefits?.slice(0, 3) ?? [],
+      benefits: localizedBenefits.slice(0, 3),
     };
   }
 
   private fromOffer(o: Offer, products: Product[]): FeaturedItem {
+    const lang = (this.translate.currentLang || 'ar') as LanguageCode;
     // Resolve product names inside the bundle from the concurrent product list
     const items = o.items
       .map(item => {
         const id =
           typeof item.product === 'object' ? item.product._id : item.product;
         const prod = products.find(p => p._id === id);
-        return prod ? `${item.quantity} × ${prod.name}` : '';
+        return prod ? `${item.quantity} × ${localizeField(prod, 'name', lang)}` : '';
       })
       .filter(Boolean);
 
     return {
       type: 'offer',
-      title: o.title,
-      tagline: o.badgeText || this.translate.instant('FEATURED_BANNER.CUSTOM_BUNDLE_TAG'),
-      description: o.description || items.join(' • '),
+      title: localizeField(o, 'title', lang),
+      tagline: localizeField(o, 'badgeText', lang, this.translate.instant('FEATURED_BANNER.CUSTOM_BUNDLE_TAG')),
+      description: localizeField(o, 'description', lang) || items.join(' • '),
       image: o.image,
       price: o.offerPrice,
       originalPrice: o.originalPrice,

@@ -5,6 +5,12 @@ export interface HeroSettings {
   heroMobileImageUrl?: string;
   brandName?: string;
   slogan?: string;
+  translations?: {
+    en?: {
+      brandName?: string;
+      slogan?: string;
+    };
+  };
   createdAt?: string;
   updatedAt?: string;
 }
@@ -16,6 +22,12 @@ export interface PromoVideoSettings {
   posterImageUrl?: string;
   title?: string;
   subtitle?: string;
+  translations?: {
+    en?: {
+      title?: string;
+      subtitle?: string;
+    };
+  };
 }
 
 export type PromoVideoSettingsResponse = ApiResponse<PromoVideoSettings>;
@@ -33,6 +45,11 @@ export type ShippingSettingsResponse = ApiResponse<ShippingSettings>;
 export interface MarqueeSettings {
   isEnabled: boolean;
   items: string[];
+  translations?: {
+    en?: {
+      items?: string[];
+    };
+  };
 }
 
 export type MarqueeSettingsResponse = ApiResponse<MarqueeSettings>;

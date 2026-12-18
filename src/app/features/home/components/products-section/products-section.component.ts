@@ -26,6 +26,8 @@ import { CartService } from '../../../../core/services/cart.service';
 import { ToastService } from '../../../../core/services/toast.service';
 import { TranslateService } from '@ngx-translate/core';
 import { Product } from '../../../../core/models/product.model';
+import { LanguageCode } from '../../../../core/services/language.service';
+import { localizeField } from '../../../../core/utils/localize.util';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
@@ -285,9 +287,20 @@ export class ProductsSectionComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   // ── Data Loading ─────────────────────────────────────────────
+  private cachedBackendProds: Product[] = [];
+
   fetchProducts(): void {
     this.isLoading = true;
     this.cdr.markForCheck();
+
+    this.translate.onLangChange
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        if (this.cachedBackendProds.length) {
+          this.buildShelfProducts(this.cachedBackendProds);
+          this.cdr.markForCheck();
+        }
+      });
 
     this.productService
       .getProducts()
@@ -297,6 +310,7 @@ export class ProductsSectionComponent implements OnInit, AfterViewInit, OnDestro
       )
       .subscribe({
         next: (backendProds) => {
+          this.cachedBackendProds = backendProds || [];
           this.buildShelfProducts(backendProds);
           this.isLoading = false;
           this.cdr.markForCheck();
@@ -330,6 +344,7 @@ export class ProductsSectionComponent implements OnInit, AfterViewInit, OnDestro
   private buildShelfProducts(backendProds: Product[]): void {
     // ── Primary path: real products from the API ──────────────────
     if (backendProds?.length) {
+      const lang = (this.translate.currentLang || 'ar') as LanguageCode;
       this.shelfProducts = backendProds.map((bp): HappyShelfItem => {
         const variant    = bp.variants?.[0];
         const price      = variant?.price ?? 0;
@@ -348,7 +363,7 @@ export class ProductsSectionComponent implements OnInit, AfterViewInit, OnDestro
 
         return {
           _id:           bp._id ?? bp.slug,
-          name:          bp.name,
+          name:          localizeField(bp, 'name', lang),
           slug:          bp.slug,
           price,
           originalPrice: origPrice,

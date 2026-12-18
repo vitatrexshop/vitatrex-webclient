@@ -61,9 +61,13 @@ export class SettingsService {
       this.marqueeSettings$ = this.api.get<MarqueeSettings>(MARQUEE_SETTINGS_API).pipe(
         map((res: any) => {
           const raw = res?.data ?? res;
+          const enItems = raw?.translations?.en?.items;
           return {
             isEnabled: raw?.isEnabled !== false,
             items: Array.isArray(raw?.items) ? raw.items : [],
+            translations: Array.isArray(enItems)
+              ? { en: { items: enItems } }
+              : undefined,
           } as MarqueeSettings;
         }),
         catchError(() => of({ isEnabled: true, items: [] } as MarqueeSettings)),

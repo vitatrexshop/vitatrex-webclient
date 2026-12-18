@@ -1,6 +1,11 @@
 export interface Story {
   _id: string;
   title: string;
+  translations?: {
+    en?: {
+      title?: string;
+    };
+  };
   videoUrl: string;
   posterUrl: string;
   productLink: string;

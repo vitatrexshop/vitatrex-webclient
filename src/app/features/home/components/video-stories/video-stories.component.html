@@ -54,14 +54,14 @@
           tabindex="0"
           (click)="openStory(i)"
           (keydown.enter)="openStory(i)"
-          [attr.aria-label]="story.title"
+          [attr.aria-label]="story | l10n:'title'"
         >
           <!-- Full-Bleed Clean Showcase Media -->
           <div class="story-card-media">
             <img
               *ngIf="story.posterUrl && !isBrokenPoster(story.posterUrl)"
               [src]="formatMediaUrl(story.posterUrl)"
-              [alt]="story.title"
+              [alt]="story | l10n:'title'"
               class="story-card-img"
               width="295"
               height="443"
@@ -81,7 +81,7 @@
 
           <!-- Bottom Card Title Overlay -->
           <div class="story-card-title-overlay">
-            <span class="story-card-title-text">{{ story.title }}</span>
+            <span class="story-card-title-text">{{ story | l10n:'title' }}</span>
           </div>
 
           <!-- Subtle Frosted Glass Play Indicator -->
@@ -119,7 +119,7 @@
     class="story-reel-modal"
     role="dialog"
     aria-modal="true"
-    [attr.aria-label]="currentStory.title"
+    [attr.aria-label]="currentStory | l10n:'title'"
     (click)="closeModal()"
     (touchstart)="onTouchStart($event)"
     (touchend)="onTouchEnd($event)"
@@ -178,7 +178,7 @@
           <img
             *ngIf="currentStory.posterUrl && !isBrokenPoster(currentStory.posterUrl)"
             [src]="formatMediaUrl(currentStory.posterUrl)"
-            [alt]="currentStory.title"
+            [alt]="currentStory | l10n:'title'"
             class="story-author-avatar"
             loading="lazy"
             decoding="async"
@@ -191,7 +191,7 @@
           </div>
           <div class="story-author-meta">
             <span class="story-author-name">{{ 'STORIES_SECTION.OFFICIAL' | translate }}</span>
-            <span class="story-author-tag">{{ currentStory.title }}</span>
+            <span class="story-author-tag">{{ currentStory | l10n:'title' }}</span>
           </div>
         </div>
 

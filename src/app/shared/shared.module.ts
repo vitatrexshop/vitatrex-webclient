@@ -17,6 +17,7 @@ import { MarqueeBarComponent } from './components/marquee-bar/marquee-bar.compon
 import { MobileBottomNavComponent } from './components/mobile-bottom-nav/mobile-bottom-nav.component';
 import { FloatingWhatsappComponent } from './components/floating-whatsapp/floating-whatsapp.component';
 import { HighlightPipe } from './pipes/highlight.pipe';
+import { L10nPipe } from './pipes/l10n.pipe';
 import { CookieConsentComponent } from './components/cookie-consent/cookie-consent.component';
 import { BundleCardComponent } from './components/bundle-card/bundle-card.component';
 import { ShopBundleCardComponent } from './components/shop-bundle-card/shop-bundle-card.component';
@@ -39,6 +40,7 @@ const SHARED_COMPONENTS = [
   MobileBottomNavComponent,
   FloatingWhatsappComponent,
   HighlightPipe,
+  L10nPipe,
   CookieConsentComponent,
 ];
 

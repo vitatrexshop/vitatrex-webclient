@@ -17,6 +17,8 @@ import { CartService } from '../../../core/services/cart.service';
 import { CartDrawerService } from '../../../core/services/cart-drawer.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { FlyToCartService } from '../../../core/services/fly-to-cart.service';
+import { LanguageService } from '../../../core/services/language.service';
+import { localizeField } from '../../../core/utils/localize.util';
 
 /**
  * Reusable product card with GSAP hover image transition,
@@ -47,6 +49,7 @@ export class ProductCardComponent implements OnChanges, OnDestroy {
     private readonly toastService: ToastService,
     private readonly flyToCartService: FlyToCartService,
     private readonly translate: TranslateService,
+    private readonly languageService: LanguageService,
     private readonly cdr: ChangeDetectorRef
   ) {}
 
@@ -113,7 +116,9 @@ export class ProductCardComponent implements OnChanges, OnDestroy {
     this.cartService.addToCart(this.product, this.selectedVariant, 1);
     this.flyToCartService.fly(event);
     this.toastService.show(
-      this.translate.instant('PRODUCT.ADDED_TO_CART', { name: this.product.name }),
+      this.translate.instant('PRODUCT.ADDED_TO_CART', {
+        name: localizeField(this.product, 'name', this.languageService.currentLang),
+      }),
       'success'
     );
     this.cartDrawerService.open();

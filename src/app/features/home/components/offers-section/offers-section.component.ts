@@ -23,6 +23,8 @@ import { Navigation, Pagination, Autoplay } from 'swiper/modules';
 import { PromotionService } from '../../../../core/services/promotion.service';
 import { CartService } from '../../../../core/services/cart.service';
 import { CartDrawerService } from '../../../../core/services/cart-drawer.service';
+import { LanguageService } from '../../../../core/services/language.service';
+import { localizeField } from '../../../../core/utils/localize.util';
 import { UnifiedPromotion, PromotionOffer, PromotionBundle } from '../../../../core/models/promotion.model';
 import { Bundle } from '../../../../core/models/bundle.model';
 import { environment } from '../../../../../environments/environment';
@@ -51,6 +53,7 @@ export class OffersSectionComponent implements AfterViewInit, OnDestroy {
   private readonly promotionService = inject(PromotionService);
   private readonly cartService = inject(CartService);
   private readonly cartDrawer = inject(CartDrawerService);
+  private readonly languageService = inject(LanguageService);
   private readonly ngZone = inject(NgZone);
   private readonly router = inject(Router);
 
@@ -330,11 +333,12 @@ export class OffersSectionComponent implements AfterViewInit, OnDestroy {
 
   getOfferProductChips(promo: UnifiedPromotion): OfferProductChip[] {
     const id = promo.id || promo._id || '';
-    const cached = this.chipsCache.get(id);
+    const cacheKey = `${this.languageService.currentLang}:${id}`;
+    const cached = this.chipsCache.get(cacheKey);
     if (cached) return cached;
     if (promo.type !== 'offer') return [];
     const built = this.buildProductChips(promo);
-    this.chipsCache.set(id, built);
+    this.chipsCache.set(cacheKey, built);
     return built;
   }
 
@@ -367,7 +371,7 @@ export class OffersSectionComponent implements AfterViewInit, OnDestroy {
     for (const ci of promo.items) {
       if (!ci?.product || typeof ci.product !== 'object') continue;
       const prod: any = ci.product;
-      const fullName = String(prod.name || '').trim();
+      const fullName = localizeField(prod, 'name', this.languageService.currentLang).trim();
       if (!fullName) continue;
       const shortName = fullName.replace(/^vitatrex\s+/i, '').trim() || fullName;
       const img = String(prod.image || (Array.isArray(prod.images) ? prod.images[0] : '') || '').trim();

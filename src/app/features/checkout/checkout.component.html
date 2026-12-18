@@ -205,7 +205,7 @@
               <div class="summary-item__title-row">
                 <span class="summary-item__pill summary-item__pill--bundle" *ngIf="item.isBundle">{{ 'CART.CUSTOM_BUNDLE_BADGE' | translate }}</span>
                 <span class="summary-item__pill summary-item__pill--offer" *ngIf="item.isOffer">{{ 'CART.SPECIAL_OFFER_BADGE' | translate }}</span>
-                <p class="summary-item__name">{{ item.product.name }}</p>
+                <p class="summary-item__name">{{ item.product | l10n:'name' }}</p>
               </div>
 
               <!-- Regular product variant count -->
@@ -217,8 +217,8 @@
               <div class="summary-item__breakdown" *ngIf="item.isBundle && item.bundleMeta">
                 <span class="summary-item__breakdown-label">{{ 'CHECKOUT.BOTTLES_3_LABEL' | translate }}</span>
                 <span class="summary-item__breakdown-text">
-                  <span *ngFor="let p of item.bundleMeta.paidProducts; let last = last">{{ p.name }} ({{ 'BUNDLE_BUILDER.PACK_COUNT' | translate:{ count: 120 } }}){{ !last ? ' + ' : '' }}</span>
-                  <span *ngIf="item.bundleMeta.giftProduct" class="summary-gift-highlight"> + 🎁 {{ item.bundleMeta.giftProduct.name }} ({{ 'BUNDLE_BUILDER.PACK_COUNT' | translate:{ count: 60 } }} — {{ 'BUNDLE_BUILDER.FREE_BADGE' | translate }})</span>
+                  <span *ngFor="let p of item.bundleMeta.paidProducts; let last = last">{{ p | l10n:'name' }} ({{ 'BUNDLE_BUILDER.PACK_COUNT' | translate:{ count: 120 } }}){{ !last ? ' + ' : '' }}</span>
+                  <span *ngIf="item.bundleMeta.giftProduct" class="summary-gift-highlight"> + 🎁 {{ item.bundleMeta.giftProduct | l10n:'name' }} ({{ 'BUNDLE_BUILDER.PACK_COUNT' | translate:{ count: 60 } }} — {{ 'BUNDLE_BUILDER.FREE_BADGE' | translate }})</span>
                 </span>
               </div>
 

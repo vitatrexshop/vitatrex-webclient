@@ -5,6 +5,12 @@ export interface Category {
   name: string;
   slug: string;
   description?: string;
+  translations?: {
+    en?: {
+      name?: string;
+      description?: string;
+    };
+  };
   icon?: string;
   isActive: boolean;
   createdAt?: string;

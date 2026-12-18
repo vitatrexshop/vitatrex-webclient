@@ -15,6 +15,13 @@ export interface Offer {
   image: string;
   images?: string[];
   badgeText: string | null;
+  translations?: {
+    en?: {
+      title?: string;
+      description?: string;
+      badgeText?: string | null;
+    };
+  };
   items: OfferItem[];
   originalPrice: number;
   offerPrice: number;

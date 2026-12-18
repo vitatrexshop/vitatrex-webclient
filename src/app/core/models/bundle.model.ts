@@ -1,4 +1,4 @@
-﻿import { ApiResponse } from './api-response.model';
+import { ApiResponse } from './api-response.model';
 import { Product } from './product.model';
 
 export interface Bundle {
@@ -8,6 +8,13 @@ export interface Bundle {
   description: string;
   image: string;
   badgeText: string | null;
+  translations?: {
+    en?: {
+      title?: string;
+      description?: string;
+      badgeText?: string | null;
+    };
+  };
   // ── NEW: مصفوفتان منفصلتان ──────────────────────────────────────
   paidProducts: (string | Product)[];  // 120 قطعة — خانات 01 و 02
   giftProducts: (string | Product)[];  // 60 قطعة — خانة 03 (الهدية)

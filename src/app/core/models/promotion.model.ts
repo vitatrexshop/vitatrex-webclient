@@ -12,6 +12,13 @@ export interface PromotionBase {
   slug: string;
   description?: string;
   badgeText?: string | null;
+  translations?: {
+    en?: {
+      title?: string;
+      description?: string;
+      badgeText?: string | null;
+    };
+  };
   image?: string;
   images?: string[];
   originalPrice: number;

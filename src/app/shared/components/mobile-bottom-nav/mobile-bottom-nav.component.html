@@ -103,19 +103,19 @@
         </div>
 
         <!-- Product items -->
-        <a
-          *ngFor="let item of searchResults"
-          href="javascript:void(0)"
-          class="search-result-item"
-          role="option"
-          (click)="navigateToProduct(item.slug)"
-          [attr.aria-label]="item.name"
-        >
-          <div class="result-thumb">
-            <img [src]="item.image" [alt]="item.name" loading="lazy" width="48" height="48"/>
-          </div>
-          <div class="result-info">
-            <span class="result-name" [innerHTML]="item.name | highlight:searchControl.value"></span>
+          <a
+            *ngFor="let item of searchResults"
+            href="javascript:void(0)"
+            class="search-result-item"
+            role="option"
+            (click)="navigateToProduct(item.slug)"
+            [attr.aria-label]="item | l10n:'name'"
+          >
+            <div class="result-thumb">
+              <img [src]="item.image" [alt]="item | l10n:'name'" loading="lazy" width="48" height="48"/>
+            </div>
+            <div class="result-info">
+              <span class="result-name" [innerHTML]="(item | l10n:'name') | highlight:searchControl.value"></span>
             <span class="result-price" *ngIf="item.variants?.[0]?.price">
               {{ item.variants[0].price | number:'1.0-0' }} {{ 'COMMON.CURRENCY' | translate }}
             </span>

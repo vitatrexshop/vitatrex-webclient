@@ -26,13 +26,13 @@
         <div class="fs-selector-card__img-wrap">
           <img
             [src]="p.image"
-            [alt]="p.name"
+            [alt]="p | l10n:'name'"
             class="fs-selector-card__img"
             loading="lazy"
           />
         </div>
         <div class="fs-selector-card__content">
-          <span class="fs-selector-card__name">{{ p.name }}</span>
+          <span class="fs-selector-card__name">{{ p | l10n:'name' }}</span>
           <span class="fs-selector-card__price" *ngIf="p.variants?.length">
             {{ p.variants[0].price | number }} {{ 'COMMON.CURRENCY' | translate }}
           </span>
@@ -53,7 +53,7 @@
         <div class="visual-jar-frame" #jar>
           <img
             [src]="activeProduct.image"
-            [alt]="activeProduct.name"
+            [alt]="activeProduct | l10n:'name'"
             class="visual-jar-img"
             loading="lazy"
             decoding="async"
@@ -90,16 +90,16 @@
         </div>
 
         <!-- Product Title -->
-        <h3 class="info-title">{{ activeProduct.name }}</h3>
+        <h3 class="info-title">{{ activeProduct | l10n:'name' }}</h3>
 
         <!-- Description -->
-        <p class="info-desc" *ngIf="activeProduct.description">
-          {{ activeProduct.description }}
+        <p class="info-desc" *ngIf="activeProduct | l10n:'description' as activeDesc">
+          {{ activeDesc }}
         </p>
 
         <!-- Benefits Checklist -->
-        <ul class="info-benefits-list" *ngIf="activeProduct.benefits?.length" role="list">
-          <li *ngFor="let b of activeProduct.benefits">
+        <ul class="info-benefits-list" *ngIf="getLocalizedBenefits(activeProduct).length" role="list">
+          <li *ngFor="let b of getLocalizedBenefits(activeProduct)">
             <span class="check-icon" aria-hidden="true">✓</span>
             <span class="benefit-text">{{ b }}</span>
           </li>

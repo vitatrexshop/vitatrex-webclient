@@ -12,6 +12,7 @@ import { LanguageService } from '../../core/services/language.service';
 import { Product } from '../../core/models/product.model';
 import { Offer } from '../../core/models/offer.model';
 import { Bundle } from '../../core/models/bundle.model';
+import { localizeField } from '../../core/utils/localize.util';
 
 export interface FilterTab {
   id: string;
@@ -74,7 +75,7 @@ export class ShopComponent implements OnInit {
         const allTab: FilterTab = { id: 'all', name: allName, slug: 'all' };
         const dynamicTabs: FilterTab[] = dbCats.map((cat) => ({
           id: cat._id,
-          name: cat.icon && !cat.icon.startsWith('http') ? cat.name : cat.name,
+          name: localizeField(cat, 'name', this.languageService.currentLang),
           slug: cat.slug,
           icon: cat.icon,
         }));
@@ -153,9 +154,15 @@ export class ShopComponent implements OnInit {
         const validBundles = (rawBundles || []).filter(isValidBundle);
         const filteredBundles = validBundles.filter((b) => {
           if (!search) return true;
-          const titleMatch = b.title?.toLowerCase().includes(search);
-          const descMatch = b.description?.toLowerCase().includes(search);
-          const badgeMatch = b.badgeText?.toLowerCase().includes(search);
+          const titleMatch =
+            b.title?.toLowerCase().includes(search) ||
+            b.translations?.en?.title?.toLowerCase().includes(search);
+          const descMatch =
+            b.description?.toLowerCase().includes(search) ||
+            b.translations?.en?.description?.toLowerCase().includes(search);
+          const badgeMatch =
+            b.badgeText?.toLowerCase().includes(search) ||
+            b.translations?.en?.badgeText?.toLowerCase().includes(search);
           const keywordMatch =
             search.includes('باق') ||
             search.includes('bundle') ||
@@ -178,8 +185,11 @@ export class ShopComponent implements OnInit {
           const matchesSearch =
             !search ||
             p.name?.toLowerCase().includes(search) ||
+            p.translations?.en?.name?.toLowerCase().includes(search) ||
             p.description?.toLowerCase().includes(search) ||
-            p.benefits?.some((b) => b.toLowerCase().includes(search));
+            p.translations?.en?.description?.toLowerCase().includes(search) ||
+            p.benefits?.some((b) => b.toLowerCase().includes(search)) ||
+            p.translations?.en?.benefits?.some((b) => b.toLowerCase().includes(search));
 
           return matchesCat && matchesSearch;
         });
@@ -189,7 +199,9 @@ export class ShopComponent implements OnInit {
           return (
             !search ||
             o.title?.toLowerCase().includes(search) ||
-            o.description?.toLowerCase().includes(search)
+            o.translations?.en?.title?.toLowerCase().includes(search) ||
+            o.description?.toLowerCase().includes(search) ||
+            o.translations?.en?.description?.toLowerCase().includes(search)
           );
         });
 

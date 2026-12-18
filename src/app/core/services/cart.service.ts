@@ -289,6 +289,14 @@ export class CartService {
       category: 'bundle',
       description: bundle.description || includedSummary,
       benefits: [t.instant('CART.BUNDLE_PILL')],
+      translations: bundle.translations
+        ? {
+            en: {
+              name: bundle.translations.en?.title || '',
+              description: bundle.translations.en?.description || '',
+            },
+          }
+        : undefined,
       isBestSeller: true,
       isFeatured: true,
       image: bundle.image || paidProducts[0]?.image || '',
@@ -393,6 +401,14 @@ export class CartService {
       category: 'offer',
       description: offer.description || includedSummary,
       benefits: [],
+      translations: offer.translations
+        ? {
+            en: {
+              name: offer.translations.en?.title || '',
+              description: offer.translations.en?.description || '',
+            },
+          }
+        : undefined,
       isBestSeller: false,
       isFeatured: false,
       image: offer.image,

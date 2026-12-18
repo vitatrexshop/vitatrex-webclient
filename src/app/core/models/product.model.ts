@@ -26,7 +26,9 @@ export interface Variant {
 
 export interface ActiveIngredient {
   name: string;
+  nameEn?: string;
   amountOrDescription?: string;
+  amountOrDescriptionEn?: string;
 }
 
 export interface ProductBadge {
@@ -47,7 +49,19 @@ export interface ProductFeature {
 
 export interface KeyBenefit {
   title: string;
+  titleEn?: string;
   description?: string;
+  descriptionEn?: string;
+}
+
+export interface ProductEnTranslations {
+  name?: string;
+  description?: string;
+  benefits?: string[];
+  ageSuitability?: string;
+  dosageInstructions?: string;
+  warnings?: string;
+  tags?: string[];
 }
 
 export interface Product {
@@ -71,6 +85,9 @@ export interface Product {
   badges?: ProductBadge[];
   features?: (ProductFeature | ProductBadge | string)[];
   tags?: string[];
+  translations?: {
+    en?: ProductEnTranslations;
+  };
   freeShippingThreshold?: number;
   freeShippingMinAmount?: number;
   isFreeShipping?: boolean;

@@ -42,7 +42,7 @@
     <div class="upsell-banner__img-wrap" *ngIf="suggestedOffer.image">
       <img
         [src]="formatImage(suggestedOffer.image)"
-        [alt]="suggestedOffer.title"
+        [alt]="suggestedOffer | l10n:'title'"
         width="76"
         height="76"
         loading="lazy"
@@ -51,7 +51,7 @@
     </div>
 
     <div class="upsell-banner__body">
-      <h3 class="upsell-banner__title">{{ suggestedOffer.title }}</h3>
+      <h3 class="upsell-banner__title">{{ suggestedOffer | l10n:'title' }}</h3>
 
       <div class="upsell-banner__matched" *ngIf="matchedProductNames.length > 0">
         <span class="upsell-banner__matched-check" aria-hidden="true">✓</span>
@@ -59,8 +59,8 @@
         <span class="upsell-banner__matched-names">{{ matchedProductNames.join(' + ') }}</span>
       </div>
 
-      <p class="upsell-banner__desc" *ngIf="suggestedOffer.description">
-        {{ suggestedOffer.description }}
+      <p class="upsell-banner__desc" *ngIf="suggestedOffer | l10n:'description' as upDesc">
+        {{ upDesc }}
       </p>
     </div>
   </div>

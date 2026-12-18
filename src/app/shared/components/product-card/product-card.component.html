@@ -28,14 +28,14 @@
   </div>
 
   <!-- ══ SECTION 2: Image Container — Dual-Image CSS Crossfade on Hover ══ -->
-  <a [routerLink]="['/shop', product.slug]" class="product-img-wrapper product-card-360__stage" [attr.aria-label]="product.name">
+  <a [routerLink]="['/shop', product.slug]" class="product-img-wrapper product-card-360__stage" [attr.aria-label]="product | l10n:'name'">
     <div class="product-img-box product-card-360__img-box">
 
       <!-- Primary Product Image -->
       <img
         #primaryImg
         [src]="product.images?.[0] || product.image || 'assets/images/hero-fallback.webp'"
-        [alt]="product.name"
+        [alt]="product | l10n:'name'"
         class="product-img primary-img"
         [attr.loading]="priority ? 'eager' : 'lazy'"
         [attr.fetchpriority]="priority ? 'high' : 'auto'"
@@ -55,7 +55,7 @@
   <div class="product-card-360__details">
     <!-- Title -->
     <h3 class="product-card-360__title">
-      <a [routerLink]="['/shop', product.slug]">{{ product.name }}</a>
+      <a [routerLink]="['/shop', product.slug]">{{ product | l10n:'name' }}</a>
     </h3>
 
     <!-- Price -->

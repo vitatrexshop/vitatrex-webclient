@@ -423,7 +423,10 @@ export class BundleCardComponent implements OnInit, OnChanges, AfterViewInit, On
         : null;
 
     if (lang === 'en') {
-      const en = (rec['nameEn'] as string | undefined) || nameObj?.en;
+      const en =
+        product.translations?.en?.name ||
+        (rec['nameEn'] as string | undefined) ||
+        nameObj?.en;
       if (en && en.trim()) return en.trim();
     } else {
       const ar = (rec['nameAr'] as string | undefined) || nameObj?.ar;
@@ -447,7 +450,11 @@ export class BundleCardComponent implements OnInit, OnChanges, AfterViewInit, On
 
     let secondary = '';
     if (lang === 'ar') {
-      secondary = (rec['nameEn'] as string | undefined) || nameObj?.en || '';
+      secondary =
+        product.translations?.en?.name ||
+        (rec['nameEn'] as string | undefined) ||
+        nameObj?.en ||
+        '';
       if (!secondary && product.slug) {
         secondary = product.slug
           .split('-')
@@ -456,7 +463,11 @@ export class BundleCardComponent implements OnInit, OnChanges, AfterViewInit, On
           .join(' ');
       }
     } else {
-      secondary = (rec['nameAr'] as string | undefined) || nameObj?.ar || '';
+      secondary =
+        (typeof product.name === 'string' ? product.name : '') ||
+        (rec['nameAr'] as string | undefined) ||
+        nameObj?.ar ||
+        '';
     }
 
     if (!secondary || secondary.toLowerCase() === primary.toLowerCase()) {

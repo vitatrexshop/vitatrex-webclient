@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Injector } from '@angular/core';
 import {
   HttpRequest,
   HttpHandler,
@@ -6,25 +6,32 @@ import {
   HttpInterceptor,
 } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { LanguageService } from '../services/language.service';
 
 /**
  * Attaches standard request headers to every outgoing HTTP call:
  *   • Content-Type: application/json
- *   • Accept-Language: ar   (signals the backend to return Arabic messages)
+ *   • Accept-Language: active language ('ar' | 'en')
  *
- * Skips requests that already have a Content-Type header set
- * (e.g. multipart/form-data file uploads must not be overridden).
+ * Uses lazy Injector lookup for LanguageService to avoid circular DI during HttpClient init.
  */
 @Injectable()
 export class ApiHeaderInterceptor implements HttpInterceptor {
+  constructor(private readonly injector: Injector) {}
+
   intercept(req: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
-    // Only attach Content-Type when it hasn't been explicitly set by the caller
     const hasContentType = req.headers.has('Content-Type');
+    let lang = 'ar';
+    try {
+      lang = this.injector.get(LanguageService).currentLang || 'ar';
+    } catch {
+      lang = 'ar';
+    }
 
     const cloned = req.clone({
       setHeaders: {
         ...(hasContentType ? {} : { 'Content-Type': 'application/json' }),
-        'Accept-Language': 'ar',
+        'Accept-Language': lang,
       },
     });
 

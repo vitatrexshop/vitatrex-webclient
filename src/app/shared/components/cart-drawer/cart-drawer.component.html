@@ -127,7 +127,7 @@
             <div class="cart-item__header-line">
               <span class="cart-item__badge" *ngIf="item.isBundle">{{ 'CART.CUSTOM_BUNDLE_BADGE' | translate }}</span>
               <span class="cart-item__badge cart-item__badge--offer" *ngIf="item.isOffer">{{ 'CART.SPECIAL_OFFER_BADGE' | translate }}</span>
-              <p class="cart-item__name">{{ item.product.name }}</p>
+              <p class="cart-item__name">{{ item.product | l10n:'name' }}</p>
             </div>
 
             <p class="cart-item__variant" *ngIf="!item.isBundle && !item.isOffer">
@@ -144,9 +144,9 @@
             <div class="cart-item__bundle-box" *ngIf="item.isBundle && item.bundleMeta">
               <span class="cart-item__bundle-box-title">{{ 'CART.BUNDLE_CONTENTS' | translate }}</span>
               <ul class="cart-item__bundle-box-list">
-                <li *ngFor="let p of item.bundleMeta.paidProducts">• {{ p.name }} ({{ 'BUNDLE_BUILDER.PACK_COUNT' | translate:{ count: 120 } }})</li>
+                <li *ngFor="let p of item.bundleMeta.paidProducts">• {{ p | l10n:'name' }} ({{ 'BUNDLE_BUILDER.PACK_COUNT' | translate:{ count: 120 } }})</li>
                 <li *ngIf="item.bundleMeta.giftProduct" class="bundle-gift-line">
-                  🎁 {{ item.bundleMeta.giftProduct.name }} ({{ 'BUNDLE_BUILDER.PACK_COUNT' | translate:{ count: 60 } }}) — <span class="bundle-gift-free">{{ 'BUNDLE_BUILDER.FREE_BADGE' | translate }}</span>
+                  🎁 {{ item.bundleMeta.giftProduct | l10n:'name' }} ({{ 'BUNDLE_BUILDER.PACK_COUNT' | translate:{ count: 60 } }}) — <span class="bundle-gift-free">{{ 'BUNDLE_BUILDER.FREE_BADGE' | translate }}</span>
                 </li>
               </ul>
             </div>

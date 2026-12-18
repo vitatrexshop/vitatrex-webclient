@@ -34,7 +34,7 @@
         <div class="od-hero-img-wrap" (click)="openLightbox()" role="button" tabindex="0" (keydown.enter)="openLightbox()">
           <img
             [src]="activeImage"
-            [alt]="offer.title"
+            [alt]="offer | l10n:'title'"
             class="od-hero-img"
             loading="eager"
             decoding="async"
@@ -79,17 +79,17 @@
             (click)="selectImage(idx)"
             [attr.aria-label]="'OFFER_DETAILS.VIEW_IMG' | translate:{ index: idx + 1 }"
           >
-            <img [src]="imgUrl" [alt]="offer.title + ' - ' + (idx + 1)" loading="lazy" />
+            <img [src]="imgUrl" [alt]="(offer | l10n:'title') + ' - ' + (idx + 1)" loading="lazy" />
           </button>
         </div>
       </div>
 
       <div class="od-hero-info">
-        <span class="od-chip" *ngIf="offer.badgeText">{{ offer.badgeText }}</span>
+        <span class="od-chip" *ngIf="offer | l10n:'badgeText' as badgeVal">{{ badgeVal }}</span>
 
-        <h1 class="od-title">{{ offer.title }}</h1>
+        <h1 class="od-title">{{ offer | l10n:'title' }}</h1>
 
-        <p class="od-desc" *ngIf="offer.description">{{ offer.description }}</p>
+        <p class="od-desc" *ngIf="offer | l10n:'description' as offerDesc">{{ offerDesc }}</p>
 
         <div class="od-price-block">
           <span class="od-price-block__current">
@@ -184,7 +184,7 @@
       </button>
       <img
         [src]="activeImage"
-        [alt]="offer.title"
+        [alt]="offer | l10n:'title'"
         class="od-lightbox__img"
         (click)="$event.stopPropagation()"
       />

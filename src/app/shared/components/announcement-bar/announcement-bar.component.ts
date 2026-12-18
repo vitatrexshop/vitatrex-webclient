@@ -7,9 +7,12 @@ import {
   inject,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { Observable } from 'rxjs';
+import { combineLatest, Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { SettingsService } from '../../../core/services/settings.service';
+import { LanguageService } from '../../../core/services/language.service';
 import { MarqueeSettings, ShippingSettings } from '../../../core/models/settings.model';
+import { localizeArray } from '../../../core/utils/localize.util';
 
 /**
  * Sticky top announcement ticker — pure CSS marquee, zero JS timers, zero memory leaks.
@@ -32,6 +35,7 @@ import { MarqueeSettings, ShippingSettings } from '../../../core/models/settings
 })
 export class AnnouncementBarComponent implements OnInit {
   private readonly settingsService = inject(SettingsService);
+  private readonly languageService = inject(LanguageService);
   private readonly platformId      = inject(PLATFORM_ID);
 
   /** Animation duration in seconds — lower value = faster scroll. Default: 28s */
@@ -52,6 +56,11 @@ export class AnnouncementBarComponent implements OnInit {
 
   readonly marqueeSettings$: Observable<MarqueeSettings> =
     this.settingsService.getMarqueeSettings();
+
+  readonly marqueeItems$: Observable<string[]> = combineLatest([
+    this.marqueeSettings$,
+    this.languageService.currentLang$,
+  ]).pipe(map(([marquee, lang]) => localizeArray(marquee, 'items', lang)));
 
   ngOnInit(): void {
     // Auto-detect RTL from the document direction when @Input is not explicitly set

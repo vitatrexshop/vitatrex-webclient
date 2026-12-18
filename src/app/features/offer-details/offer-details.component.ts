@@ -16,6 +16,8 @@ import { Product } from '../../core/models/product.model';
 import { OfferService } from '../../core/services/offer.service';
 import { CartService } from '../../core/services/cart.service';
 import { CartDrawerService } from '../../core/services/cart-drawer.service';
+import { LanguageService } from '../../core/services/language.service';
+import { localizeField } from '../../core/utils/localize.util';
 import { environment } from '../../../environments/environment';
 
 const isObjectId = (s: string): boolean => /^[a-f\d]{24}$/i.test(s);
@@ -116,6 +118,7 @@ export class OfferDetailsComponent implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
   private readonly translate = inject(TranslateService);
+  private readonly languageService = inject(LanguageService);
 
   offer: Offer | null = null;
   isLoading = true;
@@ -240,7 +243,9 @@ export class OfferDetailsComponent implements OnInit {
   }
 
   getProductName(item: OfferItem): string {
-    return typeof item.product === 'object' ? (item.product as Product).name : '';
+    return typeof item.product === 'object'
+      ? localizeField(item.product, 'name', this.languageService.currentLang)
+      : '';
   }
 
   getProductImage(item: OfferItem): string {

@@ -10,6 +10,8 @@ import { CartDrawerService } from '../../../core/services/cart-drawer.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { SettingsService } from '../../../core/services/settings.service';
 import { Product, Variant } from '../../../core/models/product.model';
+import { localizeArray, localizeField } from '../../../core/utils/localize.util';
+import { LanguageCode } from '../../../core/services/language.service';
 
 export interface HealthPill {
   label: string;
@@ -327,6 +329,11 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
     return pills;
   }
 
+  getLocalizedBenefits(product?: Product | null): string[] {
+    const lang = (this.translate?.currentLang || 'ar') as LanguageCode;
+    return localizeArray(product, 'benefits', lang);
+  }
+
   /** Headline for description banner */
   getHeadline(product?: Product | null): string {
     if (!product) return this.translate.instant('PRODUCT.HEADLINE_DEFAULT');
@@ -348,8 +355,9 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
 
   getCategoryName(product?: Product | null): string {
     if (!product?.category) return this.translate.instant('PRODUCT.DEFAULT_CATEGORY');
-    if (typeof product.category === 'object' && product.category.name) {
-      return product.category.name;
+    const lang = (this.translate?.currentLang || 'ar') as LanguageCode;
+    if (typeof product.category === 'object') {
+      return localizeField(product.category, 'name', lang, this.translate.instant('PRODUCT.DEFAULT_CATEGORY'));
     }
     const cat = String(product.category).toLowerCase();
     if (cat.includes('immunity')) return this.translate.instant('PRODUCT.PILL_IMMUNITY');
@@ -397,10 +405,11 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
     this.isAdding = true;
     this.cdr.markForCheck();
 
+    const lang = (this.translate?.currentLang || 'ar') as LanguageCode;
     const safeQty = Math.min(this.quantity, this.maxStock);
     this.cartService.addToCart(product, this.selectedVariant, safeQty);
     this.toastService.show(
-      this.translate.instant('PRODUCT.ADDED_TO_CART', { name: product.name }),
+      this.translate.instant('PRODUCT.ADDED_TO_CART', { name: localizeField(product, 'name', lang) }),
       'success'
     );
     this.cartDrawerService.open();
@@ -425,9 +434,10 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
       this.toastService.show(this.translate.instant('PRODUCT.OUT_OF_STOCK_MSG'), 'warning');
       return;
     }
+    const lang = (this.translate?.currentLang || 'ar') as LanguageCode;
     this.cartService.addToCart(product, variant, 1);
     this.toastService.show(
-      this.translate.instant('PRODUCT.ADDED_TO_CART', { name: product.name }),
+      this.translate.instant('PRODUCT.ADDED_TO_CART', { name: localizeField(product, 'name', lang) }),
       'success'
     );
     this.cartDrawerService.open();

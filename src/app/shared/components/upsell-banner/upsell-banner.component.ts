@@ -15,6 +15,8 @@ import { catchError, takeUntil } from 'rxjs/operators';
 import { CartService } from '../../../core/services/cart.service';
 import { CartDrawerService } from '../../../core/services/cart-drawer.service';
 import { OfferService } from '../../../core/services/offer.service';
+import { LanguageService } from '../../../core/services/language.service';
+import { localizeField } from '../../../core/utils/localize.util';
 import { CartItem } from '../../../core/models/cart.model';
 import { Offer } from '../../../core/models/offer.model';
 import { environment } from '../../../../environments/environment';
@@ -54,6 +56,7 @@ export class UpsellBannerComponent implements OnInit, OnDestroy {
   private readonly cartService = inject(CartService);
   private readonly cartDrawerService = inject(CartDrawerService);
   private readonly offerService = inject(OfferService);
+  private readonly languageService = inject(LanguageService);
   private readonly router = inject(Router);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly platformId = inject(PLATFORM_ID);
@@ -83,6 +86,12 @@ export class UpsellBannerComponent implements OnInit, OnDestroy {
         } else if (isOpen) {
           this.evaluateUpsell();
         }
+      });
+
+    this.languageService.currentLang$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => {
+        this.evaluateUpsell();
       });
   }
 
@@ -167,7 +176,7 @@ export class UpsellBannerComponent implements OnInit, OnDestroy {
       const rawProd: any = item.product || {};
       const id = String(rawProd._id || rawProd.id || '').trim();
       const slug = String(rawProd.slug || '').trim().toLowerCase();
-      const name = String(rawProd.name || '').trim();
+      const name = localizeField(rawProd, 'name', this.languageService.currentLang).trim();
       const normalizedName = this.normalizeText(name);
       const mapKey = id || slug || normalizedName;
       if (!mapKey) continue;
