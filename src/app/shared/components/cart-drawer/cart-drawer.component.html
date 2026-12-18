@@ -87,7 +87,7 @@
           <span class="shipping-achieved__icon">🎉</span>
           <div class="shipping-achieved__texts">
             <span class="shipping-achieved__title">{{ 'CART.FREE_SHIPPING_QUALIFIED' | translate }}</span>
-            <span class="shipping-achieved__subtitle">تم إعفاء طلبك من مصاريف الشحن!</span>
+            <span class="shipping-achieved__subtitle">{{ 'CART.FREE_SHIPPING_SUB' | translate }}</span>
           </div>
         </div>
       </div>
@@ -98,7 +98,7 @@
         <div class="auto-offer-hint" *ngIf="autoOffer.showSingleItemHint" role="status">
           <span class="auto-offer-hint__icon" aria-hidden="true">✨</span>
           <span class="auto-offer-hint__text">
-            أضف منتجاً ثانياً واحصل على خصم <strong>{{ autoOffer.discountPercentage }}%</strong> تلقائياً على المنتج الأرخص!
+            {{ 'CART.AUTO_OFFER_HINT_BEFORE' | translate }} <strong>{{ autoOffer.discountPercentage }}%</strong> {{ 'CART.AUTO_OFFER_HINT_AFTER' | translate }}
           </span>
         </div>
 
@@ -119,14 +119,14 @@
               loading="lazy"
               class="cart-item__img"
             />
-            <span class="cart-item__bundle-pill" *ngIf="item.isBundle">باقة 3 منتجات</span>
-            <span class="cart-item__offer-pill" *ngIf="item.isOffer">عرض توفير</span>
+            <span class="cart-item__bundle-pill" *ngIf="item.isBundle">{{ 'CART.BUNDLE_PILL' | translate }}</span>
+            <span class="cart-item__offer-pill" *ngIf="item.isOffer">{{ 'CART.OFFER_PILL' | translate }}</span>
           </div>
 
           <div class="cart-item__details">
             <div class="cart-item__header-line">
-              <span class="cart-item__badge" *ngIf="item.isBundle">باقة مخصصة</span>
-              <span class="cart-item__badge cart-item__badge--offer" *ngIf="item.isOffer">عرض خاص</span>
+              <span class="cart-item__badge" *ngIf="item.isBundle">{{ 'CART.CUSTOM_BUNDLE_BADGE' | translate }}</span>
+              <span class="cart-item__badge cart-item__badge--offer" *ngIf="item.isOffer">{{ 'CART.SPECIAL_OFFER_BADGE' | translate }}</span>
               <p class="cart-item__name">{{ item.product.name }}</p>
             </div>
 
@@ -134,26 +134,26 @@
               {{ item.selectedVariant.count }} {{ 'COMMON.PIECES' | translate }}
             </p>
             <span class="cart-item__auto-offer-badge" *ngIf="isAutoOfferTarget(item, autoOffer)">
-              خصم العرض التلقائي {{ autoOffer.discountPercentage }}% (−{{ autoOffer.discountAmount | number }} {{ 'COMMON.CURRENCY' | translate }})
+              {{ 'CART.AUTO_OFFER_BADGE' | translate:{ pct: autoOffer.discountPercentage, amount: (autoOffer.discountAmount | number), currency: ('COMMON.CURRENCY' | translate) } }}
             </span>
             <span class="cart-item__low-stock" *ngIf="!item.isBundle && !item.isOffer && item.selectedVariant.stock !== -1 && item.selectedVariant.stock > 0 && item.selectedVariant.stock <= 5">
-              باقي {{ item.selectedVariant.stock }} قطع فقط!
+              {{ 'CART.LOW_STOCK' | translate:{ count: item.selectedVariant.stock } }}
             </span>
 
             <!-- Bundle Included Items Breakdown -->
             <div class="cart-item__bundle-box" *ngIf="item.isBundle && item.bundleMeta">
-              <span class="cart-item__bundle-box-title">المحتويات (3 عبوات):</span>
+              <span class="cart-item__bundle-box-title">{{ 'CART.BUNDLE_CONTENTS' | translate }}</span>
               <ul class="cart-item__bundle-box-list">
-                <li *ngFor="let p of item.bundleMeta.paidProducts">• {{ p.name }} (120 قطعة)</li>
+                <li *ngFor="let p of item.bundleMeta.paidProducts">• {{ p.name }} ({{ 'BUNDLE_BUILDER.PACK_COUNT' | translate:{ count: 120 } }})</li>
                 <li *ngIf="item.bundleMeta.giftProduct" class="bundle-gift-line">
-                  🎁 {{ item.bundleMeta.giftProduct.name }} (60 قطعة) — <span class="bundle-gift-free">مجاناً</span>
+                  🎁 {{ item.bundleMeta.giftProduct.name }} ({{ 'BUNDLE_BUILDER.PACK_COUNT' | translate:{ count: 60 } }}) — <span class="bundle-gift-free">{{ 'BUNDLE_BUILDER.FREE_BADGE' | translate }}</span>
                 </li>
               </ul>
             </div>
 
             <!-- Offer Included Items Breakdown -->
             <div class="cart-item__bundle-box cart-item__offer-box" *ngIf="item.isOffer && item.offerMeta">
-              <span class="cart-item__bundle-box-title">محتويات العرض:</span>
+              <span class="cart-item__bundle-box-title">{{ 'CART.OFFER_CONTENTS' | translate }}</span>
               <ul class="cart-item__bundle-box-list">
                 <li *ngFor="let inc of item.offerMeta.includedItems">• {{ inc }}</li>
               </ul>
@@ -209,11 +209,11 @@
             <span>{{ total | number }} {{ 'COMMON.CURRENCY' | translate }}</span>
           </div>
           <div class="cart-drawer__auto-discount">
-            <span>خصم العرض التلقائي على المنتج الأرخص</span>
+            <span>{{ 'CART.AUTO_DISCOUNT_ROW' | translate }}</span>
             <strong>− {{ autoOffer.discountAmount | number }} {{ 'COMMON.CURRENCY' | translate }}</strong>
           </div>
           <div class="cart-drawer__subtotal">
-            <span>الإجمالي بعد الخصم</span>
+            <span>{{ 'CART.TOTAL_AFTER_DISCOUNT' | translate }}</span>
             <strong>{{ autoOffer.totalAfterAutoOffer | number }} {{ 'COMMON.CURRENCY' | translate }}</strong>
           </div>
         </ng-container>

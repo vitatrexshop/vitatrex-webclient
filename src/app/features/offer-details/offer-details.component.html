@@ -1,6 +1,6 @@
-<main class="offer-details-page container" dir="rtl">
+<main class="offer-details-page container">
 
-  <div class="od-skeleton" *ngIf="isLoading" aria-busy="true" aria-label="جاري التحميل">
+  <div class="od-skeleton" *ngIf="isLoading" aria-busy="true" [attr.aria-label]="'OFFER_DETAILS.LOADING_ARIA' | translate">
     <div class="od-skeleton__hero"></div>
     <div class="od-skeleton__lines">
       <div class="od-skeleton__line od-skeleton__line--title"></div>
@@ -16,16 +16,16 @@
       <line x1="12" y1="16" x2="12.01" y2="16"/>
     </svg>
     <p class="od-error__msg">{{ error }}</p>
-    <button type="button" class="od-btn od-btn--outline" (click)="goBack()">← العودة</button>
+    <button type="button" class="od-btn od-btn--outline" (click)="goBack()">{{ 'OFFER_DETAILS.BACK' | translate }}</button>
   </div>
 
   <ng-container *ngIf="!isLoading && !error && offer">
 
-    <button type="button" class="od-back-btn" (click)="goBack()" aria-label="العودة">
+    <button type="button" class="od-back-btn" (click)="goBack()" [attr.aria-label]="'OFFER_DETAILS.BACK' | translate">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <polyline points="15 18 9 12 15 6"/>
       </svg>
-      العودة
+      {{ 'OFFER_DETAILS.BACK' | translate }}
     </button>
 
     <div class="od-hero-grid">
@@ -42,7 +42,7 @@
 
           <div class="od-hero-badge" *ngIf="savingsPercent > 0">
             <span class="od-hero-badge__pct">{{ savingsPercent }}%</span>
-            <span class="od-hero-badge__lbl">خصم</span>
+            <span class="od-hero-badge__lbl">{{ 'OFFER_DETAILS.DISCOUNT_WORD' | translate }}</span>
           </div>
 
           <ng-container *ngIf="galleryImages.length > 1">
@@ -50,7 +50,7 @@
               type="button"
               class="od-gallery-arrow od-gallery-arrow--prev"
               (click)="prevImage($event)"
-              aria-label="الصورة السابقة"
+              [attr.aria-label]="'OFFER_DETAILS.PREV_IMG' | translate"
             >
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="9 18 15 12 9 6"/>
@@ -60,7 +60,7 @@
               type="button"
               class="od-gallery-arrow od-gallery-arrow--next"
               (click)="nextImage($event)"
-              aria-label="الصورة التالية"
+              [attr.aria-label]="'OFFER_DETAILS.NEXT_IMG' | translate"
             >
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="15 18 9 12 15 6"/>
@@ -77,7 +77,7 @@
             class="od-thumb-btn"
             [class.is-active]="selectedImageIndex === idx"
             (click)="selectImage(idx)"
-            [attr.aria-label]="'عرض الصورة ' + (idx + 1)"
+            [attr.aria-label]="'OFFER_DETAILS.VIEW_IMG' | translate:{ index: idx + 1 }"
           >
             <img [src]="imgUrl" [alt]="offer.title + ' - ' + (idx + 1)" loading="lazy" />
           </button>
@@ -93,18 +93,18 @@
 
         <div class="od-price-block">
           <span class="od-price-block__current">
-            {{ offer.offerPrice | number }} جنيه
+            {{ offer.offerPrice | number }} {{ 'COMMON.CURRENCY' | translate }}
           </span>
           <del class="od-price-block__orig" *ngIf="offer.originalPrice > offer.offerPrice">
-            {{ offer.originalPrice | number }} جنيه
+            {{ offer.originalPrice | number }} {{ 'COMMON.CURRENCY' | translate }}
           </del>
           <span class="od-price-block__save" *ngIf="savings > 0">
-            وفّر {{ savings | number }} جنيه
+            {{ 'OFFER_DETAILS.SAVE_AMOUNT' | translate:{ amount: (savings | number), currency: ('COMMON.CURRENCY' | translate) } }}
           </span>
         </div>
 
         <div class="od-items" *ngIf="offer.items?.length">
-          <h2 class="od-items__title">محتويات العرض</h2>
+          <h2 class="od-items__title">{{ 'OFFER_DETAILS.ITEMS_TITLE' | translate }}</h2>
           <ul class="od-items__list">
             <li
               class="od-item"
@@ -123,10 +123,10 @@
                 <span class="od-item__name">{{ getProductName(item) }}</span>
                 <div class="od-item__badges">
                   <span class="od-item__pill od-item__pill--size" *ngIf="getItemVariantCount(item) as vc">
-                    عبوة {{ vc }} قطعة
+                    {{ 'OFFER_DETAILS.PACK_SIZE' | translate:{ count: vc } }}
                   </span>
                   <span class="od-item__pill od-item__pill--qty">
-                    الكمية: {{ item.quantity }} {{ item.quantity === 1 ? 'عبوة' : 'عبوات' }}
+                    {{ (item.quantity === 1 ? 'OFFER_DETAILS.QTY_SINGULAR' : 'OFFER_DETAILS.QTY_PLURAL') | translate:{ qty: item.quantity } }}
                   </span>
                 </div>
               </div>
@@ -148,14 +148,14 @@
               <line x1="3" y1="6" x2="21" y2="6"/>
               <path d="M16 10a4 4 0 0 1-8 0"/>
             </svg>
-            أضف العرض للسلة
+            {{ 'OFFER_DETAILS.ADD_TO_CART' | translate }}
           </ng-container>
           <ng-container *ngIf="isAdding">
             <svg class="od-btn__spinner" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
               <circle cx="12" cy="12" r="10" stroke-opacity="0.25"/>
               <path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"/>
             </svg>
-            جاري الإضافة…
+            {{ 'OFFER_DETAILS.ADDING' | translate }}
           </ng-container>
         </button>
 
@@ -163,20 +163,20 @@
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
           </svg>
-          العرض سارٍ حتى: {{ offer.endDate | date: 'dd/MM/yyyy' }}
+          {{ 'OFFER_DETAILS.VALID_UNTIL' | translate }} {{ offer.endDate | date: 'dd/MM/yyyy' }}
         </p>
       </div>
 
     </div>
 
     <div class="od-lightbox" *ngIf="isLightboxOpen" (click)="closeLightbox()" role="dialog" aria-modal="true">
-      <button type="button" class="od-lightbox__close" (click)="closeLightbox()" aria-label="إغلاق">✕</button>
+      <button type="button" class="od-lightbox__close" (click)="closeLightbox()" [attr.aria-label]="'OFFER_DETAILS.CLOSE_ARIA' | translate">✕</button>
       <button
         *ngIf="galleryImages.length > 1"
         type="button"
         class="od-lightbox__nav od-lightbox__nav--prev"
         (click)="prevImage($event)"
-        aria-label="الصورة السابقة"
+        [attr.aria-label]="'OFFER_DETAILS.PREV_IMG' | translate"
       >
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="9 18 15 12 9 6"/>
@@ -193,7 +193,7 @@
         type="button"
         class="od-lightbox__nav od-lightbox__nav--next"
         (click)="nextImage($event)"
-        aria-label="الصورة التالية"
+        [attr.aria-label]="'OFFER_DETAILS.NEXT_IMG' | translate"
       >
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="15 18 9 12 15 6"/>

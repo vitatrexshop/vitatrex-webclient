@@ -3,6 +3,13 @@
 // Perfect 1:1 Image Frame · Zero Crop of Graphics · Smooth 1.04 Zoom
 // ══════════════════════════════════════════════════════════════════════
 
+:host {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
 .product-card,
 .product-card-360 {
   display: flex;
@@ -12,20 +19,27 @@
   border: 1px solid rgba(0, 0, 0, 0.06);
   padding: 14px;
   height: 100%;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
   position: relative;
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
   transition: transform 0.3s ease, box-shadow 0.3s ease;
   box-sizing: border-box;
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 
-  // Clean Hover: card lift (-4px) + shadow + subtle image zoom (1.04)
-  &:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
+  // Clean Hover: desktop fine-pointer only (prevents sticky zoom/lift on iOS scroll)
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
 
-    .product-img,
-    .primary-img {
-      transform: scale(1.04);
+      .product-img,
+      .primary-img {
+        transform: scale(1.04);
+      }
     }
   }
 
@@ -108,29 +122,28 @@
     position: relative;
     width: 100%;
     aspect-ratio: 4 / 3;
-    background: transparent;   // no white frame behind transparent PNGs
-    border-radius: 0;          // removed inner border-radius frame
+    background: transparent;
+    border-radius: 0;
     overflow: hidden;
     margin: 0;
     padding: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
   }
 
-  // Product image: object-fit contain so full bottle is always visible, no crop
+  // Product image: object-fit contain + absolute fill so iOS Safari never expands it on scroll
   .product-img,
   .primary-img,
   .secondary-img {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     max-width: 100%;
     max-height: 100%;
-    object-fit: contain;       // was cover — contain prevents zoom/crop of PNG
+    object-fit: contain;
     object-position: center;
     display: block;
     transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-    transform: scale(1);
+    transform: translateZ(0) scale(1);
     filter: none !important;
     opacity: 1 !important;
   }
@@ -280,10 +293,12 @@
       flex-shrink: 0;
     }
 
-    &:hover:not(:disabled) {
-      background: linear-gradient(135deg, #f07a34 0%, #e06020 100%);
-      transform: translateY(-2px);
-      box-shadow: 0 8px 22px rgba(232, 106, 36, 0.45);
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled) {
+        background: linear-gradient(135deg, #f07a34 0%, #e06020 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 22px rgba(232, 106, 36, 0.45);
+      }
     }
 
     &:active:not(:disabled) {
@@ -300,6 +315,58 @@
       color: #64748B !important;
       box-shadow: none !important;
       transform: none !important;
+    }
+  }
+
+  // ── Mobile 2-column compact tuning (320px - 480px) ────────────────
+  @media (max-width: 480px) {
+    padding: 10px;
+    border-radius: 16px;
+
+    &__badges {
+      top: 10px;
+
+      &--start { inset-inline-start: 10px; }
+      &--end { inset-inline-end: 10px; }
+      &--low-stock { bottom: auto; top: 38px; inset-inline-start: 10px; }
+    }
+
+    .card-badge {
+      padding: 3px 7px;
+      font-size: 0.62rem;
+    }
+
+    &__details {
+      padding-top: 8px;
+    }
+
+    &__title {
+      font-size: 0.86rem;
+      min-height: 2.3em;
+    }
+
+    &__pricing {
+      gap: 4px 6px;
+      margin-bottom: 8px;
+
+      .price-main { font-size: 0.96rem; }
+      .price-old { font-size: 0.75rem; }
+    }
+
+    &__variants {
+      gap: 4px;
+      margin-bottom: 10px;
+
+      .variant-btn {
+        padding: 4px 8px;
+        font-size: 0.68rem;
+      }
+    }
+
+    &__cta {
+      height: 38px;
+      font-size: 0.78rem;
+      gap: 5px;
     }
   }
 }

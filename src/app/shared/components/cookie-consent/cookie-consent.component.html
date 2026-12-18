@@ -3,7 +3,7 @@
   [class.cookie-bar--visible]="isVisible"
   role="dialog"
   aria-live="polite"
-  aria-label="إشعار ملفات تعريف الارتباط"
+  [attr.aria-label]="'COOKIE_CONSENT.ARIA' | translate"
   id="cookie-consent-banner"
 >
   <!-- Cookie Icon -->
@@ -12,15 +12,15 @@
   <!-- Text content -->
   <div class="cookie-bar__body">
     <p class="cookie-bar__text">
-      نستخدم ملفات تعريف الارتباط لتحسين تجربتك وتحليل أداء الموقع.
+      {{ 'COOKIE_CONSENT.MESSAGE' | translate }}
       <a
         routerLink="/privacy-policy"
         class="cookie-bar__link"
         (click)="false"
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="اقرأ سياسة الخصوصية"
-      >سياسة الخصوصية</a>
+        [attr.aria-label]="'COOKIE_CONSENT.PRIVACY_ARIA' | translate"
+      >{{ 'COOKIE_CONSENT.PRIVACY_LINK' | translate }}</a>
     </p>
   </div>
 
@@ -31,9 +31,9 @@
       (click)="accept()"
       type="button"
       id="cookie-accept-btn"
-      aria-label="قبول ملفات تعريف الارتباط"
+      [attr.aria-label]="'COOKIE_CONSENT.ACCEPT_ARIA' | translate"
     >
-      قبول
+      {{ 'COOKIE_CONSENT.ACCEPT' | translate }}
     </button>
   </div>
 </div>

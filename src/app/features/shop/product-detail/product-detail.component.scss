@@ -179,11 +179,13 @@ $crimson-bg:         #FEF2F2;
     border-radius: 20px;
     background: radial-gradient(circle at center, rgba(168, 224, 56, 0.05) 0%, transparent 70%);
 
-    &.is-hover-zoomed {
-      .showcase-main-img {
-        transform: scale(2.2);
-        transform-origin: var(--zoom-origin, 50% 50%);
-        transition: transform 0.08s ease-out;
+    @media (hover: hover) and (pointer: fine) {
+      &.is-hover-zoomed {
+        .showcase-main-img {
+          transform: scale(2.2);
+          transform-origin: var(--zoom-origin, 50% 50%);
+          transition: transform 0.08s ease-out;
+        }
       }
     }
   }
@@ -1188,10 +1190,12 @@ $crimson-bg:         #FEF2F2;
   position: relative;
   direction: inherit;
 
-  &:hover {
-    transform: translateY(-4px);
-    border-color: $primary;
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      transform: translateY(-4px);
+      border-color: $primary;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+    }
   }
 
   &__link {
@@ -1208,43 +1212,47 @@ $crimson-bg:         #FEF2F2;
 
   &__img-wrap {
     background: $bg-soft;
-    padding: 14px;
     width: 100%;
     max-width: 100%;
     aspect-ratio: 1 / 1;
     position: relative;
     overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    -webkit-box-align: center;
-    -webkit-box-pack: center;
     flex-shrink: 0;
     margin: 0 auto;
-    text-align: center;
     box-sizing: border-box;
 
-    @media (max-width: 480px) {
-      padding: 10px;
-    }
-
     img {
+      position: absolute;
+      inset: 14px;
       display: block;
-      width: 100%;
-      height: 100%;
-      max-width: 100%;
-      max-height: 100%;
-      margin: 0 auto;
+      width: calc(100% - 28px);
+      height: calc(100% - 28px);
+      max-width: calc(100% - 28px);
+      max-height: calc(100% - 28px);
+      margin: auto;
       object-fit: contain;
       object-position: center center;
       transform-origin: center center;
       transition: transform 0.3s ease;
+      transform: translateZ(0) scale(1);
       filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.06));
+    }
+
+    @media (max-width: 480px) {
+      img {
+        inset: 10px;
+        width: calc(100% - 20px);
+        height: calc(100% - 20px);
+        max-width: calc(100% - 20px);
+        max-height: calc(100% - 20px);
+      }
     }
   }
 
-  &:hover &__img-wrap img {
-    transform: scale(1.05);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover &__img-wrap img {
+      transform: scale(1.05);
+    }
   }
 
   &__body {

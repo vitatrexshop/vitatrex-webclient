@@ -17,6 +17,7 @@ import { catchError } from 'rxjs/operators';
 import { gsap } from 'gsap';
 import { ProductService } from '../../../../core/services/product.service';
 import { Product, Variant } from '../../../../core/models/product.model';
+import { TranslateService } from '@ngx-translate/core';
 import { CartService } from '../../../../core/services/cart.service';
 import { CartDrawerService } from '../../../../core/services/cart-drawer.service';
 import { ToastService } from '../../../../core/services/toast.service';
@@ -47,6 +48,7 @@ export class FlavorSwitcherComponent implements OnInit, AfterViewInit, OnDestroy
     private readonly cartDrawerService: CartDrawerService,
     private readonly toastService: ToastService,
     private readonly flyToCartService: FlyToCartService,
+    private readonly translate: TranslateService,
     private readonly cdr: ChangeDetectorRef,
     private readonly ngZone: NgZone,
     @Inject(PLATFORM_ID) private readonly platformId: object
@@ -191,7 +193,10 @@ export class FlavorSwitcherComponent implements OnInit, AfterViewInit, OnDestroy
     if (!this.activeProduct || !this.activeVariant) return;
     this.cartService.addToCart(this.activeProduct, this.activeVariant, 1);
     this.flyToCartService.fly(event, this.getEmoji());
-    this.toastService.show(`تمت إضافة ${this.activeProduct.name} للسلة ✅`, 'success');
+    this.toastService.show(
+      this.translate.instant('PRODUCT.ADDED_TO_CART', { name: this.activeProduct.name }),
+      'success'
+    );
     this.cartDrawerService.open();
   }
 

@@ -2,7 +2,7 @@
   *ngIf="isLoading"
   class="offers-section offers-section--skeleton"
   aria-busy="true"
-  aria-label="جاري تحميل العروض"
+  [attr.aria-label]="'OFFERS_SECTION.LOADING_ARIA' | translate"
 >
   <div class="offers-container">
     <div class="offers-header-sk">
@@ -32,7 +32,7 @@
 <section
   #offersSection
   class="offers-section"
-  aria-label="العروض والباقات الترويجية"
+  [attr.aria-label]="'OFFERS_SECTION.SECTION_ARIA' | translate"
   *ngIf="!isLoading && promotions.length > 0"
 >
   <div class="offers-container">
@@ -56,7 +56,7 @@
         <button
           class="offers-nav offers-nav--next"
           type="button"
-          aria-label="العرض التالي"
+          [attr.aria-label]="'OFFERS_SECTION.NEXT_ARIA' | translate"
           (click)="onNextClick($event)"
           [disabled]="isTransitioning"
           [class.is-disabled]="isTransitioning"
@@ -68,7 +68,7 @@
         <button
           class="offers-nav offers-nav--prev"
           type="button"
-          aria-label="العرض السابق"
+          [attr.aria-label]="'OFFERS_SECTION.PREV_ARIA' | translate"
           (click)="onPrevClick($event)"
           [disabled]="isTransitioning"
           [class.is-disabled]="isTransitioning"
@@ -93,7 +93,7 @@
               class="offer-banner-stage"
               (click)="goToOfferDetails(item, $event)"
               role="link"
-              [attr.aria-label]="'عرض تفاصيل ' + item.title"
+              [attr.aria-label]="'OFFERS_SECTION.VIEW_OFFER_ARIA' | translate:{ title: item.title }"
             >
               <div
                 *ngIf="getActiveOfferImage(item)"
@@ -115,7 +115,7 @@
               />
 
               <div class="offer-discount-seal" *ngIf="item.discountPercentage > 0">
-                <span class="offer-discount-seal__top">وفّر</span>
+                <span class="offer-discount-seal__top">{{ 'OFFERS_SECTION.SAVE_SHORT' | translate }}</span>
                 <strong class="offer-discount-seal__val">{{ item.discountPercentage }}%</strong>
               </div>
 
@@ -130,24 +130,24 @@
                   class="offer-stage-thumb"
                   [class.is-active]="getActiveImageIndex(item) === imgIdx"
                   (click)="selectOfferImage(item, imgIdx, $event)"
-                  [attr.aria-label]="'صورة العرض ' + (imgIdx + 1)"
+                  [attr.aria-label]="'OFFERS_SECTION.IMAGE_ALT_INDEX' | translate:{ index: imgIdx + 1 }"
                 >
                   <img [src]="formatMediaUrl(imgUrl)" [alt]="item.title" loading="lazy" />
                 </button>
               </div>
             </div>
 
-            <div class="offer-content-body" dir="rtl">
+            <div class="offer-content-body">
               <div class="offer-eyebrow-row">
                 <span class="offer-tag-pill">
                   <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
                   </svg>
-                  {{ item.badgeText || 'باقة توفير حصرية' }}
+                  {{ item.badgeText || ('OFFERS_SECTION.DEFAULT_BADGE' | translate) }}
                 </span>
 
                 <span class="offer-bottles-badge" *ngIf="getTotalOfferBottles(item) > 0">
-                  {{ getTotalOfferBottles(item) }} عبوات أصلية
+                  {{ 'OFFERS_SECTION.ORIGINAL_BOTTLES' | translate:{ count: getTotalOfferBottles(item) } }}
                 </span>
               </div>
 
@@ -161,8 +161,8 @@
 
               <div class="offer-included-panel" *ngIf="getOfferProductChips(item).length > 0">
                 <div class="offer-included-header">
-                  <span class="offer-included-title">محتويات الباقة المتكاملة</span>
-                  <span class="offer-included-count">{{ getOfferProductChips(item).length }} منتجات</span>
+                  <span class="offer-included-title">{{ 'OFFERS_SECTION.CONTENTS_TITLE' | translate }}</span>
+                  <span class="offer-included-count">{{ 'OFFERS_SECTION.PRODUCTS_COUNT' | translate:{ count: getOfferProductChips(item).length } }}</span>
                 </div>
 
                 <div class="offer-included-grid">
@@ -173,7 +173,7 @@
                     <div class="offer-product-chip__info">
                       <span class="offer-product-chip__name">{{ chip.shortName }}</span>
                       <span class="offer-product-chip__meta">
-                        <ng-container *ngIf="chip.variantCount">{{ chip.variantCount }} قطعة</ng-container>
+                        <ng-container *ngIf="chip.variantCount">{{ chip.variantCount }} {{ 'COMMON.PIECES' | translate }}</ng-container>
                         <ng-container *ngIf="chip.quantity > 1"> • ×{{ chip.quantity }}</ng-container>
                       </span>
                     </div>
@@ -183,7 +183,7 @@
 
               <div class="offer-pricing-card">
                 <div class="offer-price-group">
-                  <span class="offer-price-label">سعر الباقة</span>
+                  <span class="offer-price-label">{{ 'OFFERS_SECTION.BUNDLE_PRICE_LABEL' | translate }}</span>
                   <div class="offer-price-numbers">
                     <span class="offer-price-primary">
                       {{ item.discountedPrice | number }}
@@ -202,7 +202,7 @@
                   <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <polyline points="20 6 9 17 4 12"/>
                   </svg>
-                  <span>وفّر {{ getOfferSavings(item) | number }} {{ 'COMMON.CURRENCY' | translate }}</span>
+                  <span>{{ 'OFFERS_SECTION.SAVE_WITH_AMOUNT' | translate:{ amount: (getOfferSavings(item) | number), currency: ('COMMON.CURRENCY' | translate) } }}</span>
                 </div>
               </div>
 
@@ -236,9 +236,9 @@
                   class="offer-details-link"
                   type="button"
                   (click)="goToOfferDetails(item, $event)"
-                  aria-label="عرض التفاصيل"
+                  [attr.aria-label]="'OFFERS_SECTION.DETAILS_BTN' | translate"
                 >
-                  <span>عرض التفاصيل</span>
+                  <span>{{ 'OFFERS_SECTION.DETAILS_BTN' | translate }}</span>
                   <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="details-chevron">
                     <polyline points="15 18 9 12 15 6"/>
                   </svg>
@@ -256,7 +256,7 @@
         </article>
       </div>
 
-      <div class="offers-pagination" role="tablist" aria-label="صفحات العروض"></div>
+      <div class="offers-pagination" role="tablist" [attr.aria-label]="'OFFERS_SECTION.PAGINATION_ARIA' | translate"></div>
     </div>
 
     <div

@@ -9,7 +9,7 @@
       type="button"
       class="toast__close"
       (click)="dismiss(toast.id)"
-      aria-label="إغلاق الإشعار"
+      [attr.aria-label]="'TOAST.CLOSE_ARIA' | translate"
     >
       &times;
     </button>

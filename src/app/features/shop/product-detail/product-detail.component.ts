@@ -310,53 +310,53 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
     const catName = this.getCategoryName(product).toLowerCase();
 
     if (catName.includes('مناعة') || catName.includes('immun')) {
-      pills.push({ label: 'المناعة والوقاية', emoji: '', colorClass: 'pill--blue' });
-      pills.push({ label: 'العناية اليومية', emoji: '', colorClass: 'pill--green' });
+      pills.push({ label: this.translate.instant('PRODUCT.PILL_IMMUNITY'), emoji: '', colorClass: 'pill--blue' });
+      pills.push({ label: this.translate.instant('PRODUCT.PILL_DAILY_CARE'), emoji: '', colorClass: 'pill--green' });
     } else if (catName.includes('أطفال') || catName.includes('kid')) {
-      pills.push({ label: 'صحة الأطفال والنمو', emoji: '', colorClass: 'pill--orange' });
-      pills.push({ label: 'العناية اليومية', emoji: '', colorClass: 'pill--green' });
+      pills.push({ label: this.translate.instant('PRODUCT.PILL_KIDS_GROWTH'), emoji: '', colorClass: 'pill--orange' });
+      pills.push({ label: this.translate.instant('PRODUCT.PILL_DAILY_CARE'), emoji: '', colorClass: 'pill--green' });
     } else if (catName.includes('نوم') || catName.includes('sleep')) {
-      pills.push({ label: 'نوم واسترخاء عميق', emoji: '', colorClass: 'pill--purple' });
-      pills.push({ label: 'صحة الجهاز العصبي', emoji: '', colorClass: 'pill--pink' });
+      pills.push({ label: this.translate.instant('PRODUCT.PILL_DEEP_SLEEP'), emoji: '', colorClass: 'pill--purple' });
+      pills.push({ label: this.translate.instant('PRODUCT.PILL_NERVOUS_SYSTEM'), emoji: '', colorClass: 'pill--pink' });
     } else {
-      pills.push({ label: 'العناية اليومية', emoji: '', colorClass: 'pill--green' });
-      pills.push({ label: 'دعم المناعة', emoji: '', colorClass: 'pill--blue' });
+      pills.push({ label: this.translate.instant('PRODUCT.PILL_DAILY_CARE'), emoji: '', colorClass: 'pill--green' });
+      pills.push({ label: this.translate.instant('PRODUCT.PILL_IMMUNITY_SUPPORT'), emoji: '', colorClass: 'pill--blue' });
     }
 
-    pills.push({ label: 'طبيعي 100%', emoji: '', colorClass: 'pill--teal' });
+    pills.push({ label: this.translate.instant('PRODUCT.PILL_NATURAL_100'), emoji: '', colorClass: 'pill--teal' });
     return pills;
   }
 
   /** Headline for description banner */
   getHeadline(product?: Product | null): string {
-    if (!product) return 'YOUR DAILY DOSE OF HEALTH & VITALITY';
+    if (!product) return this.translate.instant('PRODUCT.HEADLINE_DEFAULT');
     const name = product.name?.toLowerCase() || '';
     if (name.includes('d3') || name.includes('sun') || name.includes('شمس')) {
-      return 'YOUR DAILY DOSE OF SUNSHINE';
+      return this.translate.instant('PRODUCT.HEADLINE_SUNSHINE');
     }
     if (name.includes('iron') || name.includes('حديد')) {
-      return 'YOUR DAILY DOSE OF STRENGTH & ENERGY';
+      return this.translate.instant('PRODUCT.HEADLINE_STRENGTH');
     }
     if (name.includes('vision') || name.includes('عين')) {
-      return 'YOUR DAILY SHIELD FOR BRIGHT VISION';
+      return this.translate.instant('PRODUCT.HEADLINE_VISION');
     }
     if (name.includes('sleep') || name.includes('نوم')) {
-      return 'YOUR TICKET TO DEEP & RESTFUL SLEEP';
+      return this.translate.instant('PRODUCT.HEADLINE_SLEEP');
     }
-    return 'YOUR DAILY DOSE OF HEALTH & VITALITY';
+    return this.translate.instant('PRODUCT.HEADLINE_DEFAULT');
   }
 
   getCategoryName(product?: Product | null): string {
-    if (!product?.category) return 'الفيتامينات والمكملات';
+    if (!product?.category) return this.translate.instant('PRODUCT.DEFAULT_CATEGORY');
     if (typeof product.category === 'object' && product.category.name) {
       return product.category.name;
     }
     const cat = String(product.category).toLowerCase();
-    if (cat.includes('immunity')) return 'المناعة والوقاية';
-    if (cat.includes('kids')) return 'الأطفال';
-    if (cat.includes('energy')) return 'طاقة وتركيز';
-    if (cat.includes('sleep')) return 'نوم واسترخاء';
-    return String(product.category) || 'الفيتامينات والمكملات';
+    if (cat.includes('immunity')) return this.translate.instant('PRODUCT.PILL_IMMUNITY');
+    if (cat.includes('kids')) return this.translate.instant('PRODUCT.CAT_KIDS');
+    if (cat.includes('energy')) return this.translate.instant('PRODUCT.CAT_ENERGY');
+    if (cat.includes('sleep')) return this.translate.instant('PRODUCT.CAT_SLEEP');
+    return String(product.category) || this.translate.instant('PRODUCT.DEFAULT_CATEGORY');
   }
 
   /** Max purchasable qty: -1 = unlimited, otherwise capped at variant stock */
@@ -399,7 +399,10 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
 
     const safeQty = Math.min(this.quantity, this.maxStock);
     this.cartService.addToCart(product, this.selectedVariant, safeQty);
-    this.toastService.show(`تمت إضافة ${product.name} إلى السلة`, 'success');
+    this.toastService.show(
+      this.translate.instant('PRODUCT.ADDED_TO_CART', { name: product.name }),
+      'success'
+    );
     this.cartDrawerService.open();
 
     setTimeout(() => {
@@ -419,11 +422,14 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
     if (!product) return;
     const variant = product.variants?.[0];
     if (!variant || (variant.stock !== -1 && variant.stock <= 0)) {
-      this.toastService.show('هذا المنتج غير متوفر حالياً بالمخزون', 'warning');
+      this.toastService.show(this.translate.instant('PRODUCT.OUT_OF_STOCK_MSG'), 'warning');
       return;
     }
     this.cartService.addToCart(product, variant, 1);
-    this.toastService.show(`تمت إضافة ${product.name} إلى السلة`, 'success');
+    this.toastService.show(
+      this.translate.instant('PRODUCT.ADDED_TO_CART', { name: product.name }),
+      'success'
+    );
     this.cartDrawerService.open();
     this.cdr.markForCheck();
   }
@@ -445,6 +451,13 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
 
   // ─── Image Zoom & Lightbox Controls ───────────────────────────────────────
   onImageMouseMove(event: MouseEvent): void {
+    if (
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      !window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    ) {
+      return;
+    }
     const target = event.currentTarget as HTMLElement;
     const rect = target.getBoundingClientRect();
     if (rect.width > 0 && rect.height > 0) {

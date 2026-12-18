@@ -1,8 +1,8 @@
-<aside class="floating-whatsapp-wrapper" aria-label="الدعم الفني عبر واتساب">
+<aside class="floating-whatsapp-wrapper" [attr.aria-label]="'WHATSAPP.WRAPPER_ARIA' | translate">
   <!-- Tooltip Label -->
   <span class="whatsapp-tooltip" role="tooltip" id="wa-tooltip">
     <span class="tooltip-dot"></span>
-    الدعم الفني
+    {{ 'WHATSAPP.SUPPORT_LABEL' | translate }}
   </span>
 
   <!-- Floating WhatsApp Action Button -->
@@ -11,9 +11,9 @@
     target="_blank"
     rel="noopener noreferrer"
     class="floating-whatsapp-btn"
-    aria-label="تواصل مع الدعم الفني عبر واتساب"
+    [attr.aria-label]="'WHATSAPP.LINK_ARIA' | translate"
     aria-describedby="wa-tooltip"
-    title="الدعم الفني"
+    [attr.title]="'WHATSAPP.SUPPORT_LABEL' | translate"
   >
     <!-- Subtle Emerald Halo Glow -->
     <span class="whatsapp-pulse-ring" aria-hidden="true"></span>

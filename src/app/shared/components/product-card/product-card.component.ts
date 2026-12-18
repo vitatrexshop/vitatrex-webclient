@@ -10,6 +10,7 @@ import {
   ViewChild
 } from '@angular/core';
 import { Router } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
 import { gsap } from 'gsap';
 import { Product, Variant } from '../../../core/models/product.model';
 import { CartService } from '../../../core/services/cart.service';
@@ -45,6 +46,7 @@ export class ProductCardComponent implements OnChanges, OnDestroy {
     private readonly cartDrawerService: CartDrawerService,
     private readonly toastService: ToastService,
     private readonly flyToCartService: FlyToCartService,
+    private readonly translate: TranslateService,
     private readonly cdr: ChangeDetectorRef
   ) {}
 
@@ -110,7 +112,10 @@ export class ProductCardComponent implements OnChanges, OnDestroy {
     if (!this.product || !this.selectedVariant) return;
     this.cartService.addToCart(this.product, this.selectedVariant, 1);
     this.flyToCartService.fly(event);
-    this.toastService.show(`تمت إضافة ${this.product.name} للسلة`, 'success');
+    this.toastService.show(
+      this.translate.instant('PRODUCT.ADDED_TO_CART', { name: this.product.name }),
+      'success'
+    );
     this.cartDrawerService.open();
   }
 

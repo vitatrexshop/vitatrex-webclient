@@ -1,4 +1,4 @@
-﻿<main class="payment-result-page container">
+<main class="payment-result-page container">
   <!-- ════════════════ SUCCESS STATE ════════════════ -->
   <section class="result-card result-card--success" *ngIf="resultType === 'success'">
     <div class="result-icon-ring success">
@@ -8,33 +8,33 @@
       </svg>
     </div>
 
-    <h1 class="result-title">تمت عملية الدفع بنجاح! 🎉</h1>
+    <h1 class="result-title">{{ 'PAYMENT_RESULT.SUCCESS_TITLE' | translate }}</h1>
     <p class="result-subtitle">
-      شكراً لثقتك في ڤيتاتريكس. تم تأكيد استلام دفعتك بنجاح وجارٍ تحضير وتجهيز شحنتك بعناية فائقة.
+      {{ 'PAYMENT_RESULT.SUCCESS_SUB' | translate }}
     </p>
 
     <div class="details-box" *ngIf="orderNumber || transactionId">
       <div class="details-row" *ngIf="orderNumber">
-        <span class="details-label">رقم الطلب:</span>
+        <span class="details-label">{{ 'PAYMENT_RESULT.ORDER_NUMBER' | translate }}</span>
         <span class="details-value badge-highlight">{{ orderNumber }}</span>
       </div>
       <div class="details-row" *ngIf="transactionId">
-        <span class="details-label">رقم المعاملة (كاشير):</span>
+        <span class="details-label">{{ 'PAYMENT_RESULT.TRANSACTION_ID' | translate }}</span>
         <span class="details-value mono">{{ transactionId }}</span>
       </div>
       <div class="details-row">
-        <span class="details-label">حالة السداد:</span>
-        <span class="status-pill status-pill--paid">✓ تم السداد إلكترونياً</span>
+        <span class="details-label">{{ 'PAYMENT_RESULT.PAYMENT_STATUS' | translate }}</span>
+        <span class="status-pill status-pill--paid">{{ 'PAYMENT_RESULT.PAID_ONLINE' | translate }}</span>
       </div>
     </div>
 
     <div class="result-actions">
       <button type="button" class="btn-primary" (click)="trackOrder()" id="track-order-btn">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-        متابعة وتتبع حالة الشحنة
+        {{ 'PAYMENT_RESULT.TRACK_SHIPMENT' | translate }}
       </button>
       <button type="button" class="btn-secondary" (click)="goToShop()" id="back-to-shop-btn">
-        متابعة التسوق
+        {{ 'PAYMENT_RESULT.CONTINUE_SHOPPING' | translate }}
       </button>
     </div>
   </section>
@@ -49,37 +49,37 @@
       </svg>
     </div>
 
-    <h1 class="result-title result-title--failed">تعذرت عملية الدفع الإلكتروني</h1>
+    <h1 class="result-title result-title--failed">{{ 'PAYMENT_RESULT.FAILED_TITLE' | translate }}</h1>
     <p class="result-subtitle">
-      لم تكتمل عملية الدفع عبر البطاقة البنكية. لم يتم خصم أي مبالغ من حسابك.
+      {{ 'PAYMENT_RESULT.FAILED_SUB' | translate }}
     </p>
 
     <div class="details-box" *ngIf="orderNumber || transactionId">
       <div class="details-row" *ngIf="orderNumber">
-        <span class="details-label">رقم مرجع الطلب:</span>
+        <span class="details-label">{{ 'PAYMENT_RESULT.ORDER_REF' | translate }}</span>
         <span class="details-value badge-highlight">{{ orderNumber }}</span>
       </div>
       <div class="details-row" *ngIf="transactionId">
-        <span class="details-label">رقم المحاولة:</span>
+        <span class="details-label">{{ 'PAYMENT_RESULT.ATTEMPT_ID' | translate }}</span>
         <span class="details-value mono">{{ transactionId }}</span>
       </div>
       <div class="details-row">
-        <span class="details-label">حالة المحاولة:</span>
-        <span class="status-pill status-pill--failed">فشل التحصيل</span>
+        <span class="details-label">{{ 'PAYMENT_RESULT.ATTEMPT_STATUS' | translate }}</span>
+        <span class="status-pill status-pill--failed">{{ 'PAYMENT_RESULT.FAILED_STATUS' | translate }}</span>
       </div>
     </div>
 
     <p class="notice-text">
-      يمكنك إعادة محاولة الدفع أو اختيار الدفع عند الاستلام (COD) من صفحة الدفع.
+      {{ 'PAYMENT_RESULT.RETRY_NOTICE' | translate }}
     </p>
 
     <div class="result-actions">
       <button type="button" class="btn-primary" (click)="retryCheckout()" id="retry-checkout-btn">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-        إعادة المحاولة / تعديل طريقة الدفع
+        {{ 'PAYMENT_RESULT.RETRY_BTN' | translate }}
       </button>
       <button type="button" class="btn-secondary" (click)="goToShop()">
-        العودة للمتجر
+        {{ 'PAYMENT_RESULT.BACK_TO_SHOP' | translate }}
       </button>
     </div>
   </section>

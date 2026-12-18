@@ -69,7 +69,7 @@
                 class="thumb-btn"
                 [class.is-active]="selectedImage === thumb || (!selectedImage && i === 0)"
                 (click)="selectImage(thumb)"
-                [attr.aria-label]="'عرض الصورة ' + (i + 1)"
+                [attr.aria-label]="'PRODUCT.VIEW_IMAGE_ARIA' | translate:{ index: i + 1 }"
               >
                 <img [src]="thumb" [alt]="product.name + ' - ' + (i + 1)" loading="lazy" />
               </button>
@@ -125,7 +125,7 @@
             <line x1="12" y1="9" x2="12" y2="13"/>
             <line x1="12" y1="17" x2="12.01" y2="17"/>
           </svg>
-          <span>باقي {{ selectedVariant?.stock }} قطع فقط في المخزون!</span>
+          <span>{{ 'PRODUCT.LOW_STOCK' | translate:{ count: selectedVariant?.stock } }}</span>
         </div>
 
         <div class="stock-status-badge stock-status-badge--out"
@@ -137,7 +137,7 @@
             <line x1="15" y1="9" x2="9" y2="15"/>
             <line x1="9" y1="9" x2="15" y2="15"/>
           </svg>
-          <span>نفد المخزون مؤقتاً</span>
+          <span>{{ 'PRODUCT.OUT_OF_STOCK_TEMP' | translate }}</span>
         </div>
 
         <!-- Size / Variant Selector (if available) -->
@@ -317,7 +317,7 @@
 
             <!-- Main Description Paragraph -->
             <p class="description-text">
-              {{ product.description || 'تركيبة فريدة ومتطورة من الفيتامينات والمعادن الطبيعية بنكهات لذيذة لدعم صحة ومناعة ونشاط الجسم يومياً بدون سكر مضاف أو مواد حافظة.' }}
+              {{ product.description || ('PRODUCT.DEFAULT_DESC' | translate) }}
             </p>
 
             <!-- Usage & Age Suitability Info Grid -->
@@ -470,7 +470,7 @@
     *ngIf="isLightboxOpen"
     (click)="closeLightbox()"
     role="dialog"
-    [attr.aria-label]="product.name + ' - تكبير الصورة'"
+    [attr.aria-label]="'PRODUCT.LIGHTBOX_ZOOM_ARIA' | translate:{ name: product.name }"
     aria-modal="true"
   >
     <div class="product-lightbox-container" (click)="$event.stopPropagation()" [attr.dir]="translate.currentLang === 'ar' ? 'rtl' : 'ltr'">
@@ -551,7 +551,7 @@
           class="lightbox-nav-btn lightbox-nav-btn--prev"
           (click)="prevImage($event)"
           *ngIf="getThumbnails(product).length > 1"
-          aria-label="الصورة السابقة"
+          [attr.aria-label]="'PRODUCT.PREV_IMG' | translate"
         >
           <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="15 18 9 12 15 6"/>
@@ -576,7 +576,7 @@
           class="lightbox-nav-btn lightbox-nav-btn--next"
           (click)="nextImage($event)"
           *ngIf="getThumbnails(product).length > 1"
-          aria-label="الصورة التالية"
+          [attr.aria-label]="'PRODUCT.NEXT_IMG' | translate"
         >
           <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="9 18 15 12 9 6"/>
@@ -593,13 +593,13 @@
             class="lightbox-thumb-btn"
             [class.is-active]="selectedImage === thumb || (!selectedImage && i === 0)"
             (click)="selectImage(thumb)"
-            [attr.aria-label]="'عرض الصورة ' + (i + 1)"
+            [attr.aria-label]="'PRODUCT.VIEW_IMAGE_ARIA' | translate:{ index: i + 1 }"
           >
             <img [src]="thumb" [alt]="product.name + ' - ' + (i + 1)" loading="lazy" />
           </button>
         </div>
         <span class="lightbox-hint-text">
-          {{ (lightboxZoom > 1 ? 'انقر على الصورة لإعادة الضبط' : 'انقر على الصورة للتكبير') }}
+          {{ (lightboxZoom > 1 ? 'PRODUCT.CLICK_TO_RESET' : 'PRODUCT.CLICK_TO_ZOOM_HINT') | translate }}
         </span>
       </div>
     </div>
@@ -632,10 +632,10 @@
           <line x1="21" y1="21" x2="16.65" y2="16.65"/>
         </svg>
       </div>
-      <h2>عذراً، المنتج غير متوفر</h2>
-      <p>لم نتمكن من العثور على المنتج المطلوب. قد يكون تم نقله أو تغييره.</p>
+      <h2>{{ 'PRODUCT.NOT_FOUND_TITLE' | translate }}</h2>
+      <p>{{ 'PRODUCT.NOT_FOUND_DESC' | translate }}</p>
       <a routerLink="/shop" class="btn-back-shop">
-        ← العودة لجميع المنتجات
+        {{ 'PRODUCT.BACK_ALL_PRODUCTS' | translate }}
       </a>
     </div>
   </div>

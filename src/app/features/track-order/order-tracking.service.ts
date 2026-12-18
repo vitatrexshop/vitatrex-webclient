@@ -1,7 +1,8 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Injector } from '@angular/core';
 import { Observable, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { HttpErrorResponse, HttpParams } from '@angular/common/http';
+import { TranslateService } from '@ngx-translate/core';
 import { ApiService } from '../../core/services/api.service';
 import { TrackingData } from '../../core/models/order.model';
 
@@ -21,7 +22,10 @@ export class OrderTrackingService {
   private readonly LS_ORDER_NUMBER   = 'vt_tracking_orderNumber';
   private readonly LS_TRACKING_TOKEN = 'vt_tracking_token';
 
-  constructor(private readonly api: ApiService) {}
+  constructor(
+    private readonly api: ApiService,
+    private readonly injector: Injector
+  ) {}
 
   // ── API ─────────────────────────────────────────────────────────────────────
 
@@ -38,11 +42,12 @@ export class OrderTrackingService {
     return this.api.get<TrackingData>(this.trackPath, params).pipe(
       map((res) => res.data as TrackingData),
       catchError((err: HttpErrorResponse) => {
-        const message =
-          err.status === 400 ? 'رابط التتبع غير مكتمل. يرجى استخدام الرابط من رسالة تأكيد الطلب.' :
-          err.status === 401 ? 'رابط التتبع غير صالح أو منتهي الصلاحية (تنتهي الروابط بعد 60 يومًا).' :
-          err.status === 429 ? 'طلبات كثيرة جدًا. يرجى الانتظار لحظة والمحاولة مجددًا.' :
-          'تعذّر تحميل معلومات الطلب. يرجى المحاولة لاحقًا.';
+        const key =
+          err.status === 400 ? 'TRACK_ORDER.ERRORS.MISSING_PARAMS' :
+          err.status === 401 ? 'TRACK_ORDER.ERRORS.INVALID_EXPIRED' :
+          err.status === 429 ? 'TRACK_ORDER.ERRORS.TOO_MANY_REQUESTS' :
+          'TRACK_ORDER.ERRORS.GENERIC';
+        const message = this.injector.get(TranslateService).instant(key);
         return throwError(() => new Error(message));
       })
     );

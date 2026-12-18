@@ -246,7 +246,7 @@ export class CheckoutComponent implements OnInit, AfterViewInit, OnDestroy {
       this.cartItems = items;
       this.cartTotal = items.reduce((sum, i) => sum + i.itemTotal, 0);
       if (!this.isSubmitting && !this.orderPlacedSuccess && (!items || items.length === 0)) {
-        this.toastService.show('سلة التسوق فارغة، يرجى إضافة منتجات أولاً', 'info');
+        this.toastService.show(this.translate.instant('CHECKOUT.ERR_EMPTY_CART_REDIRECT'), 'info');
         this.router.navigate(['/shop']);
       }
       this.cdr.markForCheck();
@@ -334,7 +334,13 @@ export class CheckoutComponent implements OnInit, AfterViewInit, OnDestroy {
           this.appliedCoupon = result;
           this.isApplyingCoupon = false;
           this.couponError = null;
-          this.toastService.show(`تم تطبيق كوبون "${result.appliedCouponCode}" — خصم ${result.discountAmount} جنيه`, 'success');
+          this.toastService.show(
+            this.translate.instant('CHECKOUT.COUPON_APPLIED_TOAST', {
+              code: result.appliedCouponCode,
+              amount: result.discountAmount,
+            }),
+            'success'
+          );
           this.cdr.markForCheck();
         },
         error: (err) => {
@@ -345,11 +351,11 @@ export class CheckoutComponent implements OnInit, AfterViewInit, OnDestroy {
           if (serverMsg && typeof serverMsg === 'string' && !serverMsg.toLowerCase().includes('cors') && !serverMsg.toLowerCase().includes('internal server')) {
             this.couponError = serverMsg;
           } else if (err?.status === 404) {
-            this.couponError = 'كود الخصم غير صحيح أو منتهي الصلاحية.';
+            this.couponError = this.translate.instant('CHECKOUT.COUPON_INVALID');
           } else if (err?.status === 400) {
-            this.couponError = serverMsg || 'لا يمكن تطبيق هذا الكوبون على المنتجات الحالية.';
+            this.couponError = serverMsg || this.translate.instant('CHECKOUT.COUPON_CANNOT_APPLY');
           } else {
-            this.couponError = 'تعذّر تطبيق كود الخصم، يرجى المحاولة مرة أخرى.';
+            this.couponError = this.translate.instant('CHECKOUT.COUPON_APPLY_ERROR');
           }
           this.cdr.markForCheck();
         },
@@ -375,10 +381,10 @@ export class CheckoutComponent implements OnInit, AfterViewInit, OnDestroy {
     if (!ctrl || !ctrl.invalid || (!ctrl.touched && !this.formSubmitted)) return null;
 
     if (ctrl.hasError('required')) {
-      if (field === 'governorate') return 'يرجى اختيار المحافظة لحساب تكلفة الشحن وموعد التوصيل';
-      if (field === 'name') return 'يرجى إدخال اسم المستلم بالكامل';
-      if (field === 'phone') return 'يرجى إدخال رقم الهاتف للتواصل';
-      if (field === 'addressDetails') return 'يرجى كتابة تفاصيل العنوان كاملاً';
+      if (field === 'governorate') return this.translate.instant('CHECKOUT.ERR_GOV_REQ');
+      if (field === 'name') return this.translate.instant('CHECKOUT.ERR_NAME_REQ');
+      if (field === 'phone') return this.translate.instant('CHECKOUT.ERR_PHONE_REQ');
+      if (field === 'addressDetails') return this.translate.instant('CHECKOUT.ERR_ADDR_REQ');
       return this.translate.instant('CHECKOUT.ERRORS.REQUIRED');
     }
 
@@ -437,8 +443,8 @@ export class CheckoutComponent implements OnInit, AfterViewInit, OnDestroy {
     // 1. Form Validation Check: If invalid, mark all touched, focus first invalid field, and return immediately
     if (this.checkoutForm.invalid) {
       this.checkoutForm.markAllAsTouched();
-      this.orderSubmissionError = 'يرجى استكمال البيانات المطلوبة الموضحة باللون الأحمر قبل تأكيد الطلب.';
-      this.toastService.show('يرجى ملء الحقول المطلوبة الموضحة باللون الأحمر', 'warning');
+      this.orderSubmissionError = this.translate.instant('CHECKOUT.ERR_FORM_BANNER');
+      this.toastService.show(this.translate.instant('CHECKOUT.ERR_FORM_TOAST'), 'warning');
       this.cdr.markForCheck();
       this.focusFirstInvalidField();
       return;
@@ -446,8 +452,9 @@ export class CheckoutComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // 2. Check cart items
     if (!this.cartItems || this.cartItems.length === 0) {
-      this.orderSubmissionError = 'سلة التسوق فارغة، يرجى إضافة منتجات قبل إتمام الطلب.';
-      this.toastService.show(this.orderSubmissionError, 'warning');
+      const emptyCartMsg = this.translate.instant('CHECKOUT.ERR_EMPTY_CART') as string;
+      this.orderSubmissionError = emptyCartMsg;
+      this.toastService.show(emptyCartMsg, 'warning');
       this.cdr.markForCheck();
       return;
     }
@@ -772,14 +779,14 @@ export class CheckoutComponent implements OnInit, AfterViewInit, OnDestroy {
         error: (err) => {
           this.isSubmitting = false;
           this.cdr.markForCheck();
-          const msg = err?.error?.message || 'تم تسجيل طلبك بنجاح، وجارٍ نقلك لتفاصيل الطلب.';
+          const msg = err?.error?.message || this.translate.instant('CHECKOUT.ORDER_CONFIRMED_FALLBACK');
           this.toastService.show(msg, 'warning');
           this.router.navigate(['/order-success', orderData.orderNumber]);
         },
       });
     } else {
       setTimeout(() => {
-        this.toastService.show('تم استلام طلبك بنجاح! شكراً لاختيارك فيتاتريكس.', 'success');
+        this.toastService.show(this.translate.instant('CHECKOUT.ORDER_SUCCESS_TOAST'), 'success');
         this.router.navigate(['/order-success', orderData.orderNumber]);
       }, 1200);
     }
@@ -787,15 +794,15 @@ export class CheckoutComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private handleSubmissionError(err: any): void {
     this.isSubmitting = false;
-    let msg = 'حدث خطأ أثناء تقديم الطلب. يرجى المحاولة مرة أخرى.';
+    let msg = this.translate.instant('CHECKOUT.SUBMIT_ERR_DEFAULT');
     if (err?.status === 0) {
-      msg = 'تعذّر الاتصال بالخادم. يرجى التحقق من اتصال الإنترنت والمحاولة مرة أخرى.';
+      msg = this.translate.instant('CHECKOUT.SUBMIT_ERR_NETWORK');
     } else if (err?.error?.message && typeof err.error.message === 'string') {
       msg = err.error.message;
     } else if (err?.status === 400) {
-      msg = 'يرجى مراجعة بيانات الطلب، بعض المنتجات أو العناوين غير صالحة.';
+      msg = this.translate.instant('CHECKOUT.SUBMIT_ERR_VALIDATION');
     } else if (err?.status >= 500) {
-      msg = 'الخدمة غير متاحة مؤقتاً، نعمل على حل المشكلة حالياً. يرجى المحاولة بعد قليل.';
+      msg = this.translate.instant('CHECKOUT.SUBMIT_ERR_SERVER');
     }
     this.orderSubmissionError = msg;
     this.toastService.show(msg, 'error');

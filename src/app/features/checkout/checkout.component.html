@@ -18,10 +18,10 @@
       </svg>
     </div>
     <div class="checkout-alert-error__body">
-      <h3 class="checkout-alert-error__title">تنبيه بشأن إتمام الطلب</h3>
+      <h3 class="checkout-alert-error__title">{{ 'CHECKOUT.ERROR_TITLE' | translate }}</h3>
       <p class="checkout-alert-error__text">{{ orderSubmissionError }}</p>
     </div>
-    <button type="button" class="checkout-alert-error__close" (click)="orderSubmissionError = null" aria-label="إغلاق التنبيه">✕</button>
+    <button type="button" class="checkout-alert-error__close" (click)="orderSubmissionError = null" [attr.aria-label]="'CHECKOUT.CLOSE_ALERT' | translate">✕</button>
   </div>
 
   <div class="checkout-grid">
@@ -71,7 +71,7 @@
               />
               <span class="field-phone-badge">🇪🇬 +20</span>
             </div>
-            <span class="field-hint">أدخل رقم الهاتف المكون من 11 رقماً للتواصل عند التوصيل</span>
+            <span class="field-hint">{{ 'CHECKOUT.PHONE_HINT' | translate }}</span>
             <span class="field-error" *ngIf="getFieldError('phone') as err" role="alert">{{ err }}</span>
           </div>
 
@@ -153,7 +153,7 @@
 
           <!-- Success label + tick -->
           <span class="success">
-            تم الطلب بنجاح
+            {{ 'CHECKOUT.ORDER_SUCCESS_TRUCK' | translate }}
             <svg viewBox="0 0 12 10">
               <polyline points="1.5 6 4.5 9 10.5 1"></polyline>
             </svg>
@@ -179,8 +179,8 @@
 
         <!-- Cart Items -->
         <div class="auto-offer-checkout-hint" *ngIf="autoOffer?.showSingleItemHint" role="status">
-          <span>✨ أضف منتجاً ثانياً واحصل على خصم <strong>{{ autoOffer?.discountPercentage }}%</strong> تلقائياً على المنتج الأرخص!</span>
-          <a routerLink="/shop" class="auto-offer-checkout-hint__link">تصفح المتجر</a>
+          <span>✨ {{ 'CART.AUTO_OFFER_HINT_BEFORE' | translate }} <strong>{{ autoOffer?.discountPercentage }}%</strong> {{ 'CART.AUTO_OFFER_HINT_AFTER' | translate }}</span>
+          <a routerLink="/shop" class="auto-offer-checkout-hint__link">{{ 'CHECKOUT.BROWSE_SHOP' | translate }}</a>
         </div>
 
         <div class="summary-items">
@@ -203,8 +203,8 @@
             </div>
             <div class="summary-item__info">
               <div class="summary-item__title-row">
-                <span class="summary-item__pill summary-item__pill--bundle" *ngIf="item.isBundle">باقة مخصصة</span>
-                <span class="summary-item__pill summary-item__pill--offer" *ngIf="item.isOffer">عرض توفير</span>
+                <span class="summary-item__pill summary-item__pill--bundle" *ngIf="item.isBundle">{{ 'CART.CUSTOM_BUNDLE_BADGE' | translate }}</span>
+                <span class="summary-item__pill summary-item__pill--offer" *ngIf="item.isOffer">{{ 'CART.SPECIAL_OFFER_BADGE' | translate }}</span>
                 <p class="summary-item__name">{{ item.product.name }}</p>
               </div>
 
@@ -215,26 +215,26 @@
 
               <!-- Bundle Included Items Breakdown -->
               <div class="summary-item__breakdown" *ngIf="item.isBundle && item.bundleMeta">
-                <span class="summary-item__breakdown-label">3 عبوات:</span>
+                <span class="summary-item__breakdown-label">{{ 'CHECKOUT.BOTTLES_3_LABEL' | translate }}</span>
                 <span class="summary-item__breakdown-text">
-                  <span *ngFor="let p of item.bundleMeta.paidProducts; let last = last">{{ p.name }} (120 قطعة){{ !last ? ' + ' : '' }}</span>
-                  <span *ngIf="item.bundleMeta.giftProduct" class="summary-gift-highlight"> + 🎁 {{ item.bundleMeta.giftProduct.name }} (60 قطعة — مجاناً)</span>
+                  <span *ngFor="let p of item.bundleMeta.paidProducts; let last = last">{{ p.name }} ({{ 'BUNDLE_BUILDER.PACK_COUNT' | translate:{ count: 120 } }}){{ !last ? ' + ' : '' }}</span>
+                  <span *ngIf="item.bundleMeta.giftProduct" class="summary-gift-highlight"> + 🎁 {{ item.bundleMeta.giftProduct.name }} ({{ 'BUNDLE_BUILDER.PACK_COUNT' | translate:{ count: 60 } }} — {{ 'BUNDLE_BUILDER.FREE_BADGE' | translate }})</span>
                 </span>
               </div>
 
               <!-- Offer Included Items Breakdown -->
               <div class="summary-item__breakdown summary-item__breakdown--offer" *ngIf="item.isOffer && item.offerMeta">
-                <span class="summary-item__breakdown-label">محتويات العرض:</span>
+                <span class="summary-item__breakdown-label">{{ 'CART.OFFER_CONTENTS' | translate }}</span>
                 <span class="summary-item__breakdown-text">{{ item.offerMeta.includedSummary }}</span>
               </div>
 
               <!-- Lowest-price coupon badge -->
               <span class="coupon-target-badge" *ngIf="isLowestPricedItem(item)">
                 <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5" fill="currentColor"/></svg>
-                خصم الكوبون مُطبَّق هنا
+                {{ 'CHECKOUT.COUPON_APPLIED_HERE' | translate }}
               </span>
               <span class="auto-offer-target-badge" *ngIf="isAutoOfferTarget(item)">
-                خصم العرض التلقائي {{ autoOffer?.discountPercentage }}% (−{{ autoOffer?.discountAmount | number }} {{ 'COMMON.CURRENCY' | translate }})
+                {{ 'CART.AUTO_OFFER_BADGE' | translate:{ pct: autoOffer?.discountPercentage, amount: (autoOffer?.discountAmount | number), currency: ('COMMON.CURRENCY' | translate) } }}
               </span>
             </div>
             <div class="summary-item__price-col">
@@ -257,7 +257,7 @@
               </svg>
               <div>
                 <span class="coupon-applied__code">{{ appliedCoupon.appliedCouponCode }}</span>
-                <span class="coupon-applied__desc">وفّرت {{ appliedCoupon.discountAmount | number }} جنيه</span>
+                <span class="coupon-applied__desc">{{ 'CHECKOUT.COUPON_SAVED_DESC' | translate:{ amount: (appliedCoupon.discountAmount | number) } }}</span>
               </div>
             </div>
             <button
@@ -265,7 +265,7 @@
               class="coupon-remove-btn"
               (click)="removeCoupon()"
               id="remove-coupon-btn"
-              aria-label="إزالة كوبون الخصم"
+              [attr.aria-label]="'CHECKOUT.COUPON_REMOVE_ARIA' | translate"
             >
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
             </button>
@@ -286,7 +286,7 @@
                   class="coupon-input"
                   [value]="couponCode"
                   (input)="couponCode = couponRef.value"
-                  placeholder="أدخل كود الخصم"
+                  [placeholder]="'CHECKOUT.COUPON_PLACEHOLDER' | translate"
                   dir="ltr"
                   [disabled]="isApplyingCoupon"
                   (keyup.enter)="applyCoupon()"
@@ -301,7 +301,7 @@
                 [disabled]="!couponCode.trim() || isApplyingCoupon"
                 id="apply-coupon-btn"
               >
-                <span *ngIf="!isApplyingCoupon">تطبيق</span>
+                <span *ngIf="!isApplyingCoupon">{{ 'CHECKOUT.COUPON_APPLY' | translate }}</span>
                 <span *ngIf="isApplyingCoupon" class="coupon-spinner"></span>
               </button>
             </div>
@@ -339,7 +339,7 @@
 
           <div class="totals-row totals-row--auto-offer" *ngIf="autoOfferDiscount > 0">
             <div class="auto-offer-discount-label">
-              <span>خصم العرض التلقائي على المنتج الأرخص</span>
+              <span>{{ 'CART.AUTO_DISCOUNT_ROW' | translate }}</span>
               <span class="auto-offer-pct-chip">{{ autoOffer?.discountPercentage }}%</span>
             </div>
             <span class="auto-offer-discount-amount">− {{ autoOfferDiscount | number }} {{ 'COMMON.CURRENCY' | translate }}</span>
@@ -352,7 +352,7 @@
                 <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>
                 <circle cx="7" cy="7" r="1.5" fill="currentColor"/>
               </svg>
-              <span>خصم الكوبون</span>
+              <span>{{ 'CHECKOUT.COUPON_DISCOUNT' | translate }}</span>
               <span class="coupon-code-chip">{{ appliedCoupon.appliedCouponCode }}</span>
             </div>
             <span class="coupon-discount-amount">− {{ appliedCoupon.discountAmount | number }} {{ 'COMMON.CURRENCY' | translate }}</span>
@@ -361,7 +361,7 @@
           <!-- Lowest-priced item note under coupon row -->
           <div class="coupon-lowest-note" *ngIf="appliedCoupon">
             <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
-            الخصم مُطبَّق على أرخص منتج في سلتك ({{ appliedCoupon.lowestItemPrice | number }} جنيه)
+            {{ 'CHECKOUT.COUPON_LOWEST_NOTE' | translate:{ amount: (appliedCoupon.lowestItemPrice | number) } }}
           </div>
 
           <!-- Estimated Delivery Notice in Summary -->
@@ -417,7 +417,7 @@
           <span style="width:16px;height:16px;border:2px solid rgba(255,255,255,0.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:inline-block;"></span>
           {{ 'CHECKOUT.SUBMITTING' | translate }}
         </span>
-        <span *ngIf="orderPlacedSuccess">✓ تم الطلب!</span>
+        <span *ngIf="orderPlacedSuccess">{{ 'CHECKOUT.ORDER_DONE_SHORT' | translate }}</span>
       </button>
     </div>
   </div>

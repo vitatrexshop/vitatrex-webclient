@@ -8,6 +8,7 @@ import {
   inject,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
 import { catchError, of, switchMap } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Offer, OfferItem } from '../../core/models/offer.model';
@@ -114,6 +115,7 @@ export class OfferDetailsComponent implements OnInit {
   private readonly cartDrawer = inject(CartDrawerService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly translate = inject(TranslateService);
 
   offer: Offer | null = null;
   isLoading = true;
@@ -148,7 +150,7 @@ export class OfferDetailsComponent implements OnInit {
               if (DEMO_OFFERS[param]) {
                 return of(DEMO_OFFERS[param]);
               }
-              this.error = 'تعذّر تحميل تفاصيل العرض. يرجى المحاولة مرة أخرى.';
+              this.error = this.translate.instant('OFFER_DETAILS.LOAD_ERROR');
               return of(null);
             })
           );

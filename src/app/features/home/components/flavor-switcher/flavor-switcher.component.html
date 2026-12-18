@@ -13,7 +13,7 @@
     </div>
 
     <!-- ── Product Selector Strip / Mini Cards ─────────────── -->
-    <div class="fs-selector-strip" role="tablist" aria-label="اختر المنتج">
+    <div class="fs-selector-strip" role="tablist" [attr.aria-label]="'FLAVOR_SWITCHER.SELECT_ARIA' | translate">
       <button
         *ngFor="let p of products; let i = index"
         type="button"

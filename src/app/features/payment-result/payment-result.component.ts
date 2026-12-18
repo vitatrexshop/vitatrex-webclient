@@ -1,5 +1,8 @@
-﻿import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-payment-result',
@@ -8,6 +11,7 @@ import { ActivatedRoute, Router } from '@angular/router';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PaymentResultComponent implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
   resultType: 'success' | 'failed' = 'success';
   orderNumber = '';
   transactionId = '';
@@ -16,7 +20,9 @@ export class PaymentResultComponent implements OnInit {
   constructor(
     private readonly route: ActivatedRoute,
     private readonly router: Router,
-    private readonly cdr: ChangeDetectorRef
+    private readonly cdr: ChangeDetectorRef,
+    private readonly titleService: Title,
+    private readonly translate: TranslateService
   ) {}
 
   ngOnInit(): void {
@@ -27,7 +33,23 @@ export class PaymentResultComponent implements OnInit {
     this.transactionId = qp['transactionId'] || qp['kashierTxnId'] || '';
     this.status = qp['orderStatus'] || (this.resultType === 'success' ? 'SUCCESS' : 'FAILED');
 
+    this.updateTitle();
+    this.translate.onLangChange
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.updateTitle();
+        this.cdr.markForCheck();
+      });
+
     this.cdr.markForCheck();
+  }
+
+  private updateTitle(): void {
+    const key =
+      this.resultType === 'success'
+        ? 'PAYMENT_RESULT.SUCCESS_PAGE_TITLE'
+        : 'PAYMENT_RESULT.FAILED_PAGE_TITLE';
+    this.titleService.setTitle(this.translate.instant(key));
   }
 
   trackOrder(): void {

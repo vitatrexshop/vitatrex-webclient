@@ -22,17 +22,17 @@
       />
     </div>
     <div class="offer-card__top-badge" *ngIf="offer.discountPercentage > 0">
-      وفّر {{ offer.discountPercentage }}%
+      {{ 'OFFERS_SECTION.SAVE_SHORT' | translate }} {{ offer.discountPercentage }}%
     </div>
   </div>
 
-  <div class="offer-card__content" dir="rtl">
+  <div class="offer-card__content">
     <div class="offer-card__badges">
       <span class="offer-card__secondary-badge">
         {{ offer.badgeText || ('NAV.OFFERS' | translate) }}
       </span>
       <span class="offer-card__bottles-badge" *ngIf="getTotalBottles(offer) > 0">
-        {{ getTotalBottles(offer) }} عبوات
+        {{ 'OFFER_DETAILS.BOTTLES_COUNT' | translate:{ count: getTotalBottles(offer) } }}
       </span>
     </div>
 
@@ -54,7 +54,7 @@
       </div>
 
       <span class="offer-card__savings-pill" *ngIf="getSavings(offer) > 0">
-        وفّر {{ getSavings(offer) | number }} {{ 'COMMON.CURRENCY' | translate }}
+        {{ 'OFFERS_SECTION.SAVE_SHORT' | translate }} {{ getSavings(offer) | number }} {{ 'COMMON.CURRENCY' | translate }}
       </span>
     </div>
 

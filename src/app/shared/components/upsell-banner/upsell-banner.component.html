@@ -3,7 +3,7 @@
   [class.upsell-banner--checkout]="context === 'checkout'"
   *ngIf="isVisible && suggestedOffer"
   role="complementary"
-  aria-label="عرض مقترح"
+  [attr.aria-label]="'UPSELL.ARIA' | translate"
 >
   <div class="upsell-banner__orb upsell-banner__orb--warm" aria-hidden="true"></div>
   <div class="upsell-banner__orb upsell-banner__orb--fresh" aria-hidden="true"></div>
@@ -18,19 +18,19 @@
           <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/>
           <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>
         </svg>
-        باقة أوفر لمنتجك
+        {{ 'UPSELL.EYEBROW' | translate }}
       </span>
 
       <span class="upsell-banner__discount-pill" *ngIf="suggestedOffer.discountPercentage > 0">
-        خصم {{ suggestedOffer.discountPercentage }}%
+        {{ 'UPSELL.DISCOUNT_PCT' | translate:{ pct: suggestedOffer.discountPercentage } }}
       </span>
 
       <span class="upsell-banner__bottles-pill" *ngIf="getTotalBottles(suggestedOffer) > 1">
-        {{ getTotalBottles(suggestedOffer) }} عبوات
+        {{ 'UPSELL.BOTTLES_COUNT' | translate:{ count: getTotalBottles(suggestedOffer) } }}
       </span>
     </div>
 
-    <button class="upsell-banner__dismiss" type="button" (click)="dismiss()" aria-label="إغلاق الاقتراح">
+    <button class="upsell-banner__dismiss" type="button" (click)="dismiss()" [attr.aria-label]="'UPSELL.DISMISS_ARIA' | translate">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
         <line x1="18" y1="6" x2="6" y2="18"/>
         <line x1="6" y1="6" x2="18" y2="18"/>
@@ -55,7 +55,7 @@
 
       <div class="upsell-banner__matched" *ngIf="matchedProductNames.length > 0">
         <span class="upsell-banner__matched-check" aria-hidden="true">✓</span>
-        <span class="upsell-banner__matched-label">تشمل:</span>
+        <span class="upsell-banner__matched-label">{{ 'UPSELL.INCLUDES' | translate }}</span>
         <span class="upsell-banner__matched-names">{{ matchedProductNames.join(' + ') }}</span>
       </div>
 
@@ -68,18 +68,18 @@
   <div class="upsell-banner__footer">
     <div class="upsell-banner__pricing">
       <div class="upsell-banner__price-stack">
-        <span class="upsell-banner__price">{{ suggestedOffer.offerPrice | number }} ج.م</span>
+        <span class="upsell-banner__price">{{ suggestedOffer.offerPrice | number }} {{ 'COMMON.CURRENCY' | translate }}</span>
         <span class="upsell-banner__original" *ngIf="suggestedOffer.originalPrice > suggestedOffer.offerPrice">
-          {{ suggestedOffer.originalPrice | number }} ج.م
+          {{ suggestedOffer.originalPrice | number }} {{ 'COMMON.CURRENCY' | translate }}
         </span>
       </div>
       <span class="upsell-banner__savings" *ngIf="getSavings(suggestedOffer) > 0">
-        وفّر {{ getSavings(suggestedOffer) | number }} ج.م
+        {{ 'UPSELL.SAVE_AMOUNT' | translate:{ amount: (getSavings(suggestedOffer) | number), currency: ('COMMON.CURRENCY' | translate) } }}
       </span>
     </div>
 
     <button type="button" class="upsell-banner__cta" (click)="goToOffer()">
-      <span>استفد بالعرض</span>
+      <span>{{ 'UPSELL.CTA' | translate }}</span>
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <line x1="19" y1="12" x2="5" y2="12"/>
         <polyline points="12 19 5 12 12 5"/>

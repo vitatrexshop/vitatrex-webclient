@@ -9,6 +9,7 @@ import {
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { TranslateService } from '@ngx-translate/core';
 import { ProductService } from '../../../../core/services/product.service';
 import { OfferService } from '../../../../core/services/offer.service';
 import { Product } from '../../../../core/models/product.model';
@@ -47,9 +48,13 @@ export class FeaturedBannerComponent implements OnInit {
   featured: FeaturedItem | null = null;
   isLoading = true;
 
+  private cachedProducts: Product[] = [];
+  private cachedOffers: Offer[] = [];
+
   constructor(
     private readonly productService: ProductService,
     private readonly offerService: OfferService,
+    private readonly translate: TranslateService,
     private readonly cdr: ChangeDetectorRef
   ) {}
 
@@ -60,9 +65,20 @@ export class FeaturedBannerComponent implements OnInit {
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(({ products, offers }) => {
+        this.cachedProducts = products;
+        this.cachedOffers = offers;
         this.featured = this.resolve(products, offers);
         this.isLoading = false;
         this.cdr.detectChanges();
+      });
+
+    this.translate.onLangChange
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        if (!this.isLoading) {
+          this.featured = this.resolve(this.cachedProducts, this.cachedOffers);
+          this.cdr.markForCheck();
+        }
       });
   }
 
@@ -87,20 +103,22 @@ export class FeaturedBannerComponent implements OnInit {
       type: 'product',
       title: p.name,
       tagline: p.isBestSeller
-        ? '🏆 الأكثر مبيعاً لدينا'
+        ? this.translate.instant('FEATURED_BANNER.BEST_SELLER_TAG')
         : p.isFeatured
-        ? '⭐ منتج الشهر المميز'
-        : '🌿 منتج صحي طبيعي',
+        ? this.translate.instant('FEATURED_BANNER.FEATURED_TAG')
+        : this.translate.instant('FEATURED_BANNER.NATURAL_TAG'),
       description:
         p.benefits?.slice(0, 2).join(' • ') ||
         p.description ||
-        'مكونات طبيعية 100% بدون مواد حافظة.',
+        this.translate.instant('FEATURED_BANNER.DEFAULT_DESC'),
       image: p.image,
       price: variant?.price ?? 0,
       originalPrice: variant?.originalPrice ?? undefined,
       discountPct: (variant?.discountPercentage ?? 0) > 0 ? variant!.discountPercentage : undefined,
       link: ['/shop', p.slug],
-      floatBadge: p.isBestSeller ? 'الأكثر طلباً 🔥' : '⚡ جديد',
+      floatBadge: p.isBestSeller
+        ? this.translate.instant('FEATURED_BANNER.MOST_REQUESTED')
+        : this.translate.instant('FEATURED_BANNER.NEW_TAG'),
       bgColor: this.bgForCategory(category),
       benefits: p.benefits?.slice(0, 3) ?? [],
     };
@@ -120,16 +138,21 @@ export class FeaturedBannerComponent implements OnInit {
     return {
       type: 'offer',
       title: o.title,
-      tagline: o.badgeText || '🎁 باقة التوفير المميزة',
+      tagline: o.badgeText || this.translate.instant('FEATURED_BANNER.CUSTOM_BUNDLE_TAG'),
       description: o.description || items.join(' • '),
       image: o.image,
       price: o.offerPrice,
       originalPrice: o.originalPrice,
       discountPct: o.discountPercentage,
       link: ['/shop'],
-      floatBadge: `وفر ${o.discountPercentage}% 🎉`,
+      floatBadge: this.translate.instant('FEATURED_BANNER.OFFER_SAVE_BADGE', { pct: o.discountPercentage }),
       bgColor: '#7c3aed',  // Rich purple for bundle offers
-      benefits: items.length ? items : [`خصم ${o.discountPercentage}%`, 'شحن مجاني متوفر'],
+      benefits: items.length
+        ? items
+        : [
+            this.translate.instant('FEATURED_BANNER.DISCOUNT_ITEM', { pct: o.discountPercentage }),
+            this.translate.instant('FEATURED_BANNER.FREE_SHIPPING_AVAILABLE'),
+          ],
     };
   }
 

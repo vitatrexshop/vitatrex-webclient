@@ -7,6 +7,13 @@
   padding-top: var(--space-8, 2rem);
   padding-bottom: var(--space-16, 4rem);
   font-family: 'Readex Pro', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  overflow-x: clip;
+  box-sizing: border-box;
+
+  @media (max-width: 991px) {
+    padding-top: var(--space-5, 1.25rem);
+    padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 // ── 1. Shop Header ───────────────────────────────────────────
@@ -76,12 +83,15 @@
   align-items: center;
   gap: 8px;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
   padding-bottom: 2px;
   scrollbar-width: none; // Firefox
   &::-webkit-scrollbar { display: none; } // Chrome
 
   .chip-360 {
     padding: 8px 18px;
+    min-height: 40px;
     border-radius: 9999px;
     border: 1.5px solid #e5e7eb;
     background: #ffffff;
@@ -90,11 +100,13 @@
     font-size: 0.88rem;
     font-family: inherit;
     cursor: pointer;
+    touch-action: manipulation;
     white-space: nowrap;
     transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    flex-shrink: 0;
 
     .chip-icon {
       width: 16px;
@@ -102,11 +114,13 @@
       object-fit: contain;
     }
 
-    &:hover {
-      border-color: #A8E038;
-      color: #1E293B;
-      background: #F2FCE8;
-      transform: translateY(-1px);
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        border-color: #A8E038;
+        color: #1E293B;
+        background: #F2FCE8;
+        transform: translateY(-1px);
+      }
     }
 
     &.is-active {
@@ -169,6 +183,7 @@
 // ── 3. Product Grid (3-Column 360 Nutrition Signature Layout) ─
 .shop-grid-section {
   width: 100%;
+  min-width: 0;
 }
 
 .grid-360 {
@@ -176,16 +191,25 @@
   // Fluid auto-fill: always fills available space, min 260px per card
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 1.5rem;
+  align-items: stretch;
 
-  // Tighten on small screens so 2 cards fit comfortably
+  > * {
+    min-width: 0;
+  }
+
+  // Tighten on small screens so 2 cards fit comfortably without overflow
   @media (max-width: 600px) {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 14px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
 
-    // Bundle cards always take full width in mixed grid (too much content for half-width)
+    // Bundle cards always take full width in mixed grid
     app-shop-bundle-card {
       grid-column: 1 / -1;
     }
+  }
+
+  @media (max-width: 360px) {
+    gap: 10px;
   }
 
   &--bundles {
@@ -193,7 +217,7 @@
     gap: 1.5rem;
 
     @media (max-width: 600px) {
-      grid-template-columns: repeat(1, 1fr);
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 }

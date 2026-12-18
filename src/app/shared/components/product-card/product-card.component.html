@@ -23,7 +23,7 @@
   <div class="product-card-360__badges product-card-360__badges--low-stock"
        *ngIf="selectedVariant && selectedVariant.stock !== -1 && selectedVariant.stock > 0 && selectedVariant.stock <= 5">
     <span class="card-badge badge--low-stock">
-      باقي {{ selectedVariant.stock }} فقط!
+      {{ 'PRODUCT.LOW_STOCK' | translate:{ count: selectedVariant.stock } }}
     </span>
   </div>
 

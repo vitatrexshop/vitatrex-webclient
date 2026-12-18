@@ -42,8 +42,8 @@
             </svg>
           </div>
           <div class="stat-info">
-            <span class="stat-value">24-72h</span>
-            <span class="stat-label">توصيل سريع لكافة المحافظات</span>
+            <span class="stat-value">{{ 'SHIPPING_POLICY.STAT1_VAL' | translate }}</span>
+            <span class="stat-label">{{ 'SHIPPING_POLICY.STAT1_LABEL' | translate }}</span>
           </div>
         </div>
 
@@ -54,8 +54,8 @@
             </svg>
           </div>
           <div class="stat-info">
-            <span class="stat-value">100% آمن</span>
-            <span class="stat-label">تغليف محكم ومؤمن</span>
+            <span class="stat-value">{{ 'SHIPPING_POLICY.STAT2_VAL' | translate }}</span>
+            <span class="stat-label">{{ 'SHIPPING_POLICY.STAT2_LABEL' | translate }}</span>
           </div>
         </div>
 
@@ -67,8 +67,8 @@
             </svg>
           </div>
           <div class="stat-info">
-            <span class="stat-value">2-3 أيام</span>
-            <span class="stat-label">تجهيز وشحن فوري</span>
+            <span class="stat-value">{{ 'SHIPPING_POLICY.STAT3_VAL' | translate }}</span>
+            <span class="stat-label">{{ 'SHIPPING_POLICY.STAT3_LABEL' | translate }}</span>
           </div>
         </div>
       </div>
@@ -164,9 +164,9 @@
             <div class="card-content">
               <h3 class="card-title">{{ 'SHIPPING_POLICY.SECTION1.SUB4_TITLE' | translate }}</h3>
               <p class="card-text">
-                في حال تأخر طلبك عن المدة المتوقعة أو واجهت أي مشكلة تتعلق بالتوصيل، يرجى التواصل معنا عبر البريد الإلكتروني:
+                {{ 'SHIPPING_POLICY.SECTION1.SUB4_BEFORE_EMAIL' | translate }}
                 <a [href]="'mailto:' + emailAddress" class="email-link" dir="ltr">{{ emailAddress }}</a>
-                وسنعمل على متابعة الأمر مع شركة الشحن ومساعدتك في حل المشكلة في أسرع وقت ممكن.
+                {{ 'SHIPPING_POLICY.SECTION1.SUB4_AFTER_EMAIL' | translate }}
               </p>
             </div>
           </article>
@@ -188,7 +188,7 @@
           </div>
           <div>
             <h2 class="section-heading">{{ 'SHIPPING_POLICY.SECTION2.HEADING' | translate }}</h2>
-            <span class="section-sub">تفاصيل الشحن والتغطية الجغرافية</span>
+            <span class="section-sub">{{ 'SHIPPING_POLICY.SECTION2.SUB' | translate }}</span>
           </div>
         </div>
 
@@ -214,10 +214,10 @@
               </svg>
             </div>
             <div class="detail-text-wrap">
-              <h4 class="detail-headline">القاهرة والجيزة</h4>
-              <p class="detail-paragraph">القاهرة والجيزة: يتم توصيل الطلبات خلال 24 ساعة من تأكيد الطلب.</p>
+              <h4 class="detail-headline">{{ 'SHIPPING_POLICY.SECTION2.DETAIL1_TITLE' | translate }}</h4>
+              <p class="detail-paragraph">{{ 'SHIPPING_POLICY.SECTION2.DETAIL1_TEXT' | translate }}</p>
             </div>
-            <span class="delivery-speed-pill">24 ساعة</span>
+            <span class="delivery-speed-pill">{{ 'SHIPPING_POLICY.SECTION2.DETAIL1_PILL' | translate }}</span>
           </div>
 
           <!-- Detail 2: Other governorates -->
@@ -231,10 +231,10 @@
               </svg>
             </div>
             <div class="detail-text-wrap">
-              <h4 class="detail-headline">باقي محافظات الجمهورية</h4>
-              <p class="detail-paragraph">باقي محافظات الجمهورية: يتم التوصيل خلال مدة تتراوح من 24 إلى 72 ساعة، حسب موقع العميل وشركة الشحن.</p>
+              <h4 class="detail-headline">{{ 'SHIPPING_POLICY.SECTION2.DETAIL2_TITLE' | translate }}</h4>
+              <p class="detail-paragraph">{{ 'SHIPPING_POLICY.SECTION2.DETAIL2_TEXT' | translate }}</p>
             </div>
-            <span class="delivery-speed-pill delivery-speed-pill--standard">24–72 ساعة</span>
+            <span class="delivery-speed-pill delivery-speed-pill--standard">{{ 'SHIPPING_POLICY.SECTION2.DETAIL2_PILL' | translate }}</span>
           </div>
 
           <!-- Detail 3: Remote areas -->
@@ -248,8 +248,8 @@
               </svg>
             </div>
             <div class="detail-text-wrap">
-              <h4 class="detail-headline">المناطق النائية والحالات الاستثنائية</h4>
-              <p class="detail-paragraph">في بعض المناطق النائية أو الحالات الاستثنائية، قد تستغرق عملية التوصيل وقتًا إضافيًا.</p>
+              <h4 class="detail-headline">{{ 'SHIPPING_POLICY.SECTION2.DETAIL3_TITLE' | translate }}</h4>
+              <p class="detail-paragraph">{{ 'SHIPPING_POLICY.SECTION2.DETAIL3_TEXT' | translate }}</p>
             </div>
           </div>
 
@@ -262,8 +262,8 @@
               </svg>
             </div>
             <div class="detail-text-wrap">
-              <h4 class="detail-headline">تغليف الطلبات</h4>
-              <p class="detail-paragraph">تغليف الطلبات: جميع طلبات فيتاتريكس يتم تجهيزها وتغليفها بعناية قبل الشحن، مع التأكد من أن العبوة مغلقة ومؤمنة جيدًا للحفاظ على المنتج أثناء النقل وحتى وصوله إلى العميل بحالة سليمة.</p>
+              <h4 class="detail-headline">{{ 'SHIPPING_POLICY.SECTION2.DETAIL4_TITLE' | translate }}</h4>
+              <p class="detail-paragraph">{{ 'SHIPPING_POLICY.SECTION2.DETAIL4_TEXT' | translate }}</p>
             </div>
           </div>
 
@@ -276,9 +276,9 @@
               </svg>
             </div>
             <div class="detail-text-wrap">
-              <h4 class="detail-headline">متابعة الطلب والتواصل</h4>
+              <h4 class="detail-headline">{{ 'SHIPPING_POLICY.SECTION2.DETAIL5_TITLE' | translate }}</h4>
               <p class="detail-paragraph">
-                متابعة الطلب: يتم التواصل مع العميل ببيانات التوصيل اللازمة، وقد تتواصل شركة الشحن مع العميل لتنسيق موعد التسليم. في حال وجود أي مشكلة أو تأخير في استلام الطلب، يرجى التواصل معنا عبر:
+                {{ 'SHIPPING_POLICY.SECTION2.DETAIL5_TEXT' | translate }}
                 <a [href]="'mailto:' + emailAddress" class="email-link" dir="ltr">{{ emailAddress }}</a>
               </p>
             </div>
@@ -298,7 +298,7 @@
       </section>
 
       <!-- ── 3. Quick Action Cards (Track / Return Policy / Contact) ── -->
-      <section class="policy-quick-links" aria-label="روابط سريعة">
+      <section class="policy-quick-links" [attr.aria-label]="'SHIPPING_POLICY.QUICK_LINKS_ARIA' | translate">
         <div class="quick-link-card">
           <div class="ql-icon">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -307,11 +307,11 @@
             </svg>
           </div>
           <div class="ql-info">
-            <h4>تتبع حالة شحنتك الآن</h4>
-            <p>يمكنك متابعة خط سير الطلب لحظة بلحظة</p>
+            <h4>{{ 'SHIPPING_POLICY.QL_TRACK_TITLE' | translate }}</h4>
+            <p>{{ 'SHIPPING_POLICY.QL_TRACK_DESC' | translate }}</p>
           </div>
           <a routerLink="/track" class="ql-action-btn">
-            <span>تتبع الطلب</span>
+            <span>{{ 'SHIPPING_POLICY.QL_TRACK_BTN' | translate }}</span>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
               <polyline points="15 18 9 12 15 6"/>
             </svg>
@@ -326,11 +326,11 @@
             </svg>
           </div>
           <div class="ql-info">
-            <h4>سياسة الإرجاع والاستبدال</h4>
-            <p>تعرف على شروط وضوابط إرجاع المنتجات</p>
+            <h4>{{ 'SHIPPING_POLICY.QL_RETURN_TITLE' | translate }}</h4>
+            <p>{{ 'SHIPPING_POLICY.QL_RETURN_DESC' | translate }}</p>
           </div>
           <a routerLink="/return-policy" class="ql-action-btn">
-            <span>عرض السياسة</span>
+            <span>{{ 'SHIPPING_POLICY.QL_VIEW_POLICY' | translate }}</span>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
               <polyline points="15 18 9 12 15 6"/>
             </svg>

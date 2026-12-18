@@ -126,7 +126,7 @@
     box-shadow: none;
 
     .bc-top {
-      padding-inline: clamp(48px, 11vw, 96px);
+      padding-inline: clamp(54px, 12vw, 96px);
     }
   }
 
@@ -167,6 +167,12 @@
   outline-offset: -6px;
   z-index: 5;
   pointer-events: none;
+
+  @media (max-width: 480px) {
+    inset-block-start: -18px;
+    inset-inline-end: 10px;
+    width: 66px;
+  }
 
   small {
     font-size: clamp(0.68rem, 1.2vw, 0.82rem);
@@ -306,7 +312,8 @@
 }
 
 .bc-slot {
-  position: relative;
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   display: block;
@@ -415,10 +422,7 @@
   flex: 1 1 auto;
   min-height: 0;
   width: 100%;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding-block-end: 4px;
+  overflow: hidden;
 }
 
 .bc-lb {
@@ -449,15 +453,22 @@
 }
 
 .bc-bt {
-  position: relative;
+  // Absolute positioning inside .bc-bt-stage prevents iOS Safari from inflating
+  // the image when scrolling or repainting flex + aspect-ratio containers.
+  position: absolute;
+  inset-block: 0 4px;
+  inset-inline: 9%;
   z-index: 1;
-  height: 100%;
-  width: auto;
+  width: 82%;
+  height: calc(100% - 4px);
   max-width: 82%;
-  max-height: 100%;
+  max-height: calc(100% - 4px);
+  margin: auto;
   object-fit: contain;
+  object-position: bottom center;
   filter: drop-shadow(0 10px 12px rgba(0, 25, 5, 0.26));
   pointer-events: none;
+  transform: translateZ(0);
 }
 
 .bc-ped {
@@ -735,6 +746,7 @@
   backdrop-filter: blur(6px);
   font-family: var(--bundle-font);
   color: var(--bundle-ink);
+  overscroll-behavior: none;
   // Promote overlay to its own compositing layer so the blur/opacity
   // transition doesn't trigger a full-page repaint on mobile.
   transform: translateZ(0);
@@ -752,7 +764,7 @@
 .bc-pn {
   position: relative;
   width: min(860px, 100%);
-  max-height: calc(100dvh - 32px);
+  max-height: calc(100vh - 32px);
   max-height: calc(100svh - 32px);
   overflow-y: auto;
   // Momentum (rubber-band) scrolling on iOS Safari.
@@ -768,8 +780,9 @@
 
   @media (max-width: 640px) {
     border-radius: 26px 26px 0 0;
-    max-height: 88svh;
-    max-height: 88dvh;
+    // Use svh (not dvh) so iOS Safari toolbar animation never resizes the sheet while scrolling.
+    max-height: 86vh;
+    max-height: 86svh;
     padding-block-end: max(20px, env(safe-area-inset-bottom, 20px));
   }
 
@@ -830,10 +843,14 @@
 
 .bc-gd {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
   gap: clamp(8px, 2vw, 18px);
   margin-block-start: clamp(16px, 2.4vw, 24px);
   overscroll-behavior-y: contain;
+
+  @media (min-width: 420px) {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
 
   @media (min-width: 641px) {
     grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
@@ -923,23 +940,29 @@
 }
 
 .bc-arch {
+  position: relative;
   width: 100%;
-  display: grid;
-  place-items: end center;
   aspect-ratio: 1 / 1.05;
   border-radius: 50% 50% 16px 16px / 42% 42% 16px 16px;
   background: linear-gradient(180deg, var(--t, #e3f4d3), #ffffff);
   overflow: hidden;
-  padding-block-start: 14%;
-  padding-inline: 10%;
 
   img {
+    // Absolute fill decouples the image from the aspect-ratio box so
+    // iOS Safari never grows/distorts lazy-loaded bottles during scroll.
+    position: absolute;
+    inset-block-start: 14%;
+    inset-block-end: 0;
+    inset-inline: 10%;
     display: block;
-    height: 100%;
-    width: auto;
-    max-width: 100%;
+    width: 80%;
+    height: 86%;
+    max-width: 80%;
+    max-height: 86%;
+    margin: 0 auto;
     object-fit: contain;
-    aspect-ratio: 265 / 440;
+    object-position: bottom center;
+    transform: translateZ(0);
     transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 }
@@ -988,9 +1011,13 @@
   padding-block-start: max(16px, env(safe-area-inset-top, 16px));
   padding-block-end: max(16px, env(safe-area-inset-bottom, 16px));
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: none;
 
   @media (max-width: 640px) {
     padding: 8px;
+    padding-block-start: max(10px, env(safe-area-inset-top, 10px));
+    padding-block-end: max(12px, env(safe-area-inset-bottom, 12px));
     align-items: flex-start;
   }
 }
@@ -998,9 +1025,11 @@
 .bc-modal-builder-container {
   position: relative;
   width: min(980px, 100%);
-  max-height: 94svh;
-  max-height: 94dvh;
+  max-height: 92vh;
+  max-height: 92svh;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
   padding-block-start: 30px; // room for corner savings sticker
 
   &::-webkit-scrollbar {
@@ -1027,8 +1056,14 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  touch-action: manipulation;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
   transition: transform 0.2s ease, background 0.2s ease;
+
+  @media (max-width: 480px) {
+    inset-block-start: 38px;
+    inset-inline-start: 10px;
+  }
 
   @media (hover: hover) {
     &:hover {

@@ -3,7 +3,7 @@
      Instagram-Style Interactive Video Stories Row & Reel Player
      ══════════════════════════════════════════════════════════════ -->
 
-<section #storiesSection *ngIf="isLoading || stories.length > 0" class="video-stories-section" aria-label="قصص وتجارب فيتاتريكس">
+<section #storiesSection *ngIf="isLoading || stories.length > 0" class="video-stories-section" [attr.aria-label]="'VIDEO_STORIES.SECTION_ARIA' | translate">
   <div class="vt-container">
 
     <!-- ── Section Header ─────────────────────────────────────── -->
@@ -38,7 +38,7 @@
         class="stories-nav-btn prev-btn"
         type="button"
         (click)="scrollTrack('left')"
-        aria-label="تمرير للخلف"
+        [attr.aria-label]="'VIDEO_STORIES.SCROLL_BACK' | translate"
       >
         <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
           <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
@@ -100,7 +100,7 @@
         class="stories-nav-btn next-btn"
         type="button"
         (click)="scrollTrack('right')"
-        aria-label="تمرير للأمام"
+        [attr.aria-label]="'VIDEO_STORIES.SCROLL_FORWARD' | translate"
       >
         <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
           <path d="M8.59 16.59L10 18l6-6-6-6-1.41 1.41L13.17 12z"/>
@@ -312,7 +312,7 @@
           class="reel-center-play-btn"
           type="button"
           (click)="togglePlay($event)"
-          aria-label="تشغيل الفيديو"
+          [attr.aria-label]="'VIDEO_STORIES.PLAY_VIDEO' | translate"
         >
           <svg viewBox="0 0 24 24" width="38" height="38" fill="currentColor">
             <path d="M8 5v14l11-7z"/>

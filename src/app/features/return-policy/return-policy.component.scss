@@ -9,7 +9,11 @@
   color: var(--color-text-primary, #20174b);
   padding-bottom: 5rem;
   direction: rtl;
-  text-align: right;
+  text-align: start;
+}
+
+[dir="ltr"] .policy-page {
+  text-align: left;
 }
 
 // ── Hero Section ─────────────────────────────────────────────

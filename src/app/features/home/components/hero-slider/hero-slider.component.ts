@@ -20,6 +20,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SettingsService } from '../../../../core/services/settings.service';
 import { HeroSettings } from '../../../../core/models/settings.model';
+import { TranslateService } from '@ngx-translate/core';
 
 if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger);
@@ -38,6 +39,7 @@ export class HeroSliderComponent implements OnInit, OnDestroy {
   private readonly cdr       = inject(ChangeDetectorRef);
   private readonly settingsService = inject(SettingsService);
   private readonly ngZone    = inject(NgZone);
+  private readonly translate = inject(TranslateService);
 
   private ctx?: gsap.Context;
   private isBrowser: boolean;
@@ -125,7 +127,7 @@ export class HeroSliderComponent implements OnInit, OnDestroy {
   }
 
   get brandName():    string { return this.heroSettings?.brandName?.trim()    || this.defaultBrandName; }
-  get slogan():       string { return this.heroSettings?.slogan?.trim()       || this.defaultSlogan;    }
+  get slogan():       string { return this.heroSettings?.slogan?.trim()       || this.translate.instant('HERO.DESCRIPTION_DEFAULT'); }
 
   // ════════════════════════════════════════════════════════════════
   // 🎬  GSAP SCROLL-TRIGGER ANIMATIONS (banner fruits + manifesto)

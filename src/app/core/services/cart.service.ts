@@ -1,6 +1,7 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Injector } from '@angular/core';
 import { BehaviorSubject, Observable, combineLatest } from 'rxjs';
 import { map, distinctUntilChanged, shareReplay, startWith } from 'rxjs/operators';
+import { TranslateService } from '@ngx-translate/core';
 import { AutoOfferSummary, CartItem, BundleCartMeta, OfferCartMeta } from '../models/cart.model';
 import { Product, Variant } from '../models/product.model';
 import { Offer, OfferItem } from '../models/offer.model';
@@ -25,7 +26,8 @@ export class CartService {
 
   constructor(
     private readonly analytics: AnalyticsService,
-    private readonly settingsService: SettingsService
+    private readonly settingsService: SettingsService,
+    private readonly injector: Injector
   ) {}
 
   /** Raw list of cart items */
@@ -263,9 +265,12 @@ export class CartService {
     const sortedIds = [...allSelectedProducts.map((p) => p._id)].sort().join('_');
     const syntheticId = `bundle_${bundleId}_${sortedIds}`;
 
+    const t = this.injector.get(TranslateService);
+    const defaultBundleTitle = t.instant('SHOP.CUSTOM_BUNDLE');
+
     const bundleMeta: BundleCartMeta = {
       bundleId,
-      bundleTitle: bundle.title || 'باقة مخصصة',
+      bundleTitle: bundle.title || defaultBundleTitle,
       bundleImage: bundle.image || paidProducts[0]?.image || '',
       bundlePrice,
       originalPrice,
@@ -279,11 +284,11 @@ export class CartService {
 
     const syntheticProduct: Product = {
       _id: syntheticId,
-      name: bundle.title || 'باقة مخصصة',
+      name: bundle.title || defaultBundleTitle,
       slug: bundle.slug || `bundle-${bundleId}`,
       category: 'bundle',
       description: bundle.description || includedSummary,
-      benefits: ['باقة 3 منتجات', 'توفير مضاعف'],
+      benefits: [t.instant('CART.BUNDLE_PILL')],
       isBestSeller: true,
       isFeatured: true,
       image: bundle.image || paidProducts[0]?.image || '',
@@ -345,6 +350,7 @@ export class CartService {
     const originalPrice = offer.originalPrice ?? offerPrice;
     const discountPct = offer.discountPercentage ?? 0;
 
+    const t = this.injector.get(TranslateService);
     const includedItems: string[] = (offer.items ?? [])
       .map((item: OfferItem) => {
         if (item.product && typeof item.product === 'object') {
@@ -353,7 +359,9 @@ export class CartService {
           if (!name) return '';
           const vCount = item.variantCount || prod.variants?.[0]?.count || null;
           const qtyNum = Math.max(1, Number(item.quantity) || 1);
-          const sizeLabel = vCount ? ` (${vCount} قطعة)` : '';
+          const sizeLabel = vCount
+            ? ` (${t.instant('BUNDLE_BUILDER.PACK_COUNT', { count: vCount })})`
+            : '';
           return `${name}${sizeLabel} × ${qtyNum}`;
         }
         return '';

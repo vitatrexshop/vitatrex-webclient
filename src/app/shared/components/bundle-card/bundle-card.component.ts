@@ -123,6 +123,7 @@ export class BundleCardComponent implements OnInit, OnChanges, AfterViewInit, On
   private lastFocusedEl: HTMLElement | null = null;
   private activePickerBundleId: string | null = null;
   private prevBodyOverflow = '';
+  private prevHtmlOverflow = '';
   private prevBodyPaddingInlineEnd = '';
   private scrollLockedByPicker = false;
   private scrollLockedByBuilder = false;
@@ -1368,6 +1369,7 @@ export class BundleCardComponent implements OnInit, OnChanges, AfterViewInit, On
     if (alreadyLocked) return;
 
     this.prevBodyOverflow = document.body.style.overflow;
+    this.prevHtmlOverflow = document.documentElement.style.overflow;
     this.prevBodyPaddingInlineEnd = document.body.style.paddingInlineEnd;
 
     const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
@@ -1375,6 +1377,7 @@ export class BundleCardComponent implements OnInit, OnChanges, AfterViewInit, On
       document.body.style.paddingInlineEnd = `${scrollbarWidth}px`;
     }
     document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
   }
 
   private unlockBodyScroll(source: 'picker' | 'builder' | 'all'): void {
@@ -1388,6 +1391,7 @@ export class BundleCardComponent implements OnInit, OnChanges, AfterViewInit, On
 
     if (!this.scrollLockedByPicker && !this.scrollLockedByBuilder) {
       document.body.style.overflow = this.prevBodyOverflow;
+      document.documentElement.style.overflow = this.prevHtmlOverflow;
       document.body.style.paddingInlineEnd = this.prevBodyPaddingInlineEnd;
     }
   }

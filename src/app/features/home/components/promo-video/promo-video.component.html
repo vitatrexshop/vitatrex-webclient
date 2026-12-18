@@ -9,7 +9,7 @@
   *ngIf="isLoading"
   class="promo-video-section promo-video-section--skeleton"
   aria-busy="true"
-  aria-label="جاري تحميل الفيديو"
+  [attr.aria-label]="'PROMO_VIDEO.LOADING_ARIA' | translate"
 >
   <div class="promo-video-container">
     <div class="sk-video sk-shimmer">
@@ -28,7 +28,7 @@
   #videoSection
   *ngIf="!isLoading"
   class="promo-video-section"
-  aria-label="الفيديو الترويجي"
+  [attr.aria-label]="'PROMO_VIDEO.SECTION_ARIA' | translate"
 >
 
 
@@ -39,7 +39,7 @@
       class="promo-video-frame"
       (click)="togglePlay($event)"
       role="region"
-      aria-label="مشغل الفيديو"
+      [attr.aria-label]="'PROMO_VIDEO.PLAYER_ARIA' | translate"
     >
 
       <!-- ── HTML5 Video Player ────────────────────────────────── -->
@@ -58,7 +58,7 @@
         (playing)="onPlay()"
         (ended)="onVideoEnded()"
         (error)="onVideoError($event)"
-        aria-label="فيديو ترويجي Vitatrex"
+        [attr.aria-label]="'PROMO_VIDEO.SECTION_ARIA' | translate"
       ></video>
 
       <!-- Custom Overlay Controls (Bottom Bar) -->
@@ -67,7 +67,7 @@
         <button
           class="ctrl-btn ctrl-play"
           type="button"
-          [attr.aria-label]="isPlaying ? 'إيقاف مؤقت' : 'تشغيل'"
+          [attr.aria-label]="(isPlaying ? 'PROMO_VIDEO.PAUSE' : 'PROMO_VIDEO.PLAY') | translate"
           (click)="togglePlay($event)"
           id="promo-play-btn"
         >
@@ -83,7 +83,7 @@
         <button
           class="ctrl-btn ctrl-mute"
           type="button"
-          [attr.aria-label]="isMuted ? 'تشغيل الصوت' : 'كتم الصوت'"
+          [attr.aria-label]="(isMuted ? 'PROMO_VIDEO.UNMUTE' : 'PROMO_VIDEO.MUTE') | translate"
           (click)="toggleMute($event)"
           id="promo-mute-btn"
         >
@@ -103,7 +103,7 @@
         type="button"
         (click)="togglePlay($event)"
         id="promo-center-play-btn"
-        aria-label="تشغيل الفيديو"
+        [attr.aria-label]="'VIDEO_STORIES.PLAY_VIDEO' | translate"
       >
         <svg viewBox="0 0 24 24" fill="currentColor" width="38" height="38" aria-hidden="true">
           <path d="M8 5v14l11-7z"/>

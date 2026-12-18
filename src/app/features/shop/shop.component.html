@@ -102,7 +102,7 @@
 
   <!-- ── 4. Shimmer Loader ────────────────────────────────────── -->
   <ng-template #loading>
-    <div class="grid-360" aria-busy="true" aria-label="جاري التحميل">
+    <div class="grid-360" aria-busy="true" [attr.aria-label]="'COMMON.LOADING' | translate">
       <div class="skeleton-card-360" *ngFor="let i of [1,2,3,4,5,6]"></div>
     </div>
   </ng-template>

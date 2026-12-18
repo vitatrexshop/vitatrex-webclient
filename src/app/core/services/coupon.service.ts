@@ -1,5 +1,6 @@
-import { Injectable, PLATFORM_ID, inject } from '@angular/core';
+import { Injectable, Injector, PLATFORM_ID, inject } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { TranslateService } from '@ngx-translate/core';
 import { BehaviorSubject, EMPTY, Observable, combineLatest } from 'rxjs';
 import { catchError, distinctUntilChanged, map, switchMap } from 'rxjs/operators';
 import { ApiService } from './api.service';
@@ -17,14 +18,13 @@ import { ApiResponse } from '../models/api-response.model';
 const COUPONS_API = '/coupons';
 const ADMIN_COUPONS_API = '/admin/coupons';
 const APPLIED_COUPON_KEY = 'vitatrix_applied_coupon';
-const REMOVAL_NOTICE_TEXT =
-  'تم إزالة كود الخصم تلقائياً لأن هذا الكود غير صالح للاستخدام مع العروض الحالية';
 
 @Injectable({ providedIn: 'root' })
 export class CouponService {
   private readonly api = inject(ApiService);
   private readonly cartService = inject(CartService);
   private readonly toastService = inject(ToastService);
+  private readonly injector = inject(Injector);
   private readonly platformId = inject(PLATFORM_ID);
 
   private readonly _appliedCoupon$ = new BehaviorSubject<ApplyCouponResponse | null>(
@@ -74,8 +74,11 @@ export class CouponService {
             const hasActiveOffer = hasOffers || autoOfferDiscount > 0;
             if (current.allowWithOffers === false && hasActiveOffer) {
               this.clearAppliedCoupon(false);
-              this._removalNotice$.next(REMOVAL_NOTICE_TEXT);
-              this.toastService.show(REMOVAL_NOTICE_TEXT, 'warning');
+              const notice = this.injector
+                .get(TranslateService)
+                .instant('COUPON.AUTO_REMOVED_WITH_OFFERS');
+              this._removalNotice$.next(notice);
+              this.toastService.show(notice, 'warning');
               return EMPTY;
             }
 
@@ -112,7 +115,9 @@ export class CouponService {
                 }),
                 catchError((err) => {
                   if (err?.status === 400 || err?.status === 404) {
-                    const msg = err?.error?.message || REMOVAL_NOTICE_TEXT;
+                    const msg =
+                      err?.error?.message ||
+                      this.injector.get(TranslateService).instant('COUPON.AUTO_REMOVED_WITH_OFFERS');
                     this.clearAppliedCoupon(false);
                     this._removalNotice$.next(msg);
                     this.toastService.show(msg, 'warning');

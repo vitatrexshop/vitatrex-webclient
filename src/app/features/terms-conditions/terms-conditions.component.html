@@ -251,9 +251,9 @@
           </svg>
         </div>
         <div class="contact-info">
-          <h3 class="contact-title">فريق خدمة العملاء في خدمتكم</h3>
-          <p class="contact-desc">يسعدنا دائماً استقبال استفساراتكم ومساعدتكم في أي وقت عبر البريد الإلكتروني:</p>
-          <a [href]="'mailto:' + emailAddress" class="contact-email-link">
+          <h3 class="contact-title">{{ 'TERMS_CONDITIONS.CONTACT.TITLE' | translate }}</h3>
+          <p class="contact-desc">{{ 'TERMS_CONDITIONS.CONTACT.TEXT' | translate }}</p>
+          <a [href]="'mailto:' + emailAddress" class="contact-email-link" dir="ltr">
             {{ emailAddress }}
           </a>
         </div>
