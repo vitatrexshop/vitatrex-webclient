@@ -6,7 +6,10 @@
  * ─────────────────────────────────────────────────────────────────────────────
  */
 
-export const STORE_WA_NUMBER = '201128782527';
+export const STORE_WA_NUMBER = '201043674944';
+export const SUPPORT_PHONE_DISPLAY = '01043674944';
+export const SUPPORT_PHONE_TEL = 'tel:+201043674944';
+export const SUPPORT_WHATSAPP_URL = `https://wa.me/${STORE_WA_NUMBER}`;
 
 export interface WhatsAppOrderItem {
   name?: string;

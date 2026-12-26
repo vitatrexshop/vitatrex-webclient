@@ -829,8 +829,15 @@
   },
   "WHATSAPP": {
     "WRAPPER_ARIA": "WhatsApp Customer Support",
-    "SUPPORT_LABEL": "Customer Support",
+    "SUPPORT_LABEL": "Complaints & Support",
     "LINK_ARIA": "Chat with Customer Support on WhatsApp"
+  },
+  "SUPPORT": {
+    "COMPLAINTS_AND_SUPPORT": "Complaints & Technical Support",
+    "HOTLINE_PREFIX": "or via our Complaints & Support line (Call / WhatsApp):",
+    "CALL_LABEL": "Call Us",
+    "WHATSAPP_LABEL": "WhatsApp",
+    "NEED_HELP": "Have a question or complaint about your order? Contact us directly:"
   },
   "TOAST": {
     "CLOSE_ARIA": "Dismiss notification"

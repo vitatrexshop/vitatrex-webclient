@@ -356,9 +356,23 @@
         <div class="contact-info">
           <h3 class="contact-title">{{ 'PRIVACY_POLICY.CONTACT.TITLE' | translate }}</h3>
           <p class="contact-desc">{{ 'PRIVACY_POLICY.CONTACT.TEXT' | translate }}</p>
-          <a [href]="'mailto:' + emailAddress" class="contact-email-link">
-            {{ emailAddress }}
-          </a>
+          <div class="contact-channels">
+            <a [href]="'mailto:' + emailAddress" class="contact-email-link" dir="ltr">
+              {{ emailAddress }}
+            </a>
+            <div class="contact-phone-row">
+              <span class="contact-phone-label">{{ 'SUPPORT.COMPLAINTS_AND_SUPPORT' | translate }}:</span>
+              <a [href]="supportPhoneTel" class="contact-phone-link" dir="ltr">{{ supportPhone }}</a>
+              <a
+                [href]="supportWhatsappUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="contact-wa-chip"
+              >
+                {{ 'SUPPORT.WHATSAPP_LABEL' | translate }}
+              </a>
+            </div>
+          </div>
         </div>
         <div class="quick-nav-actions">
           <a routerLink="/terms-and-conditions" class="quick-nav-btn">

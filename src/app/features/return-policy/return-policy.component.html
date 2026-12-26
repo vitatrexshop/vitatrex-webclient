@@ -186,6 +186,18 @@
                 {{ 'RETURN_POLICY.POINT5' | translate }}
                 <a [href]="'mailto:' + emailAddress" class="email-link" dir="ltr">{{ emailAddress }}</a>
               </p>
+              <div class="support-phone-strip">
+                <span class="support-phone-prefix">{{ 'SUPPORT.HOTLINE_PREFIX' | translate }}</span>
+                <a [href]="supportPhoneTel" class="support-phone-link" dir="ltr">{{ supportPhone }}</a>
+                <a
+                  [href]="supportWhatsappUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="support-wa-pill"
+                >
+                  {{ 'SUPPORT.WHATSAPP_LABEL' | translate }}
+                </a>
+              </div>
             </div>
           </article>
 

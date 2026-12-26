@@ -19,6 +19,15 @@
       <line x1="12" y1="16" x2="12.01" y2="16"/>
     </svg>
     <p class="state-text">{{ errorMessage }}</p>
+    <div class="track-support-box">
+      <span class="track-support-label">{{ 'SUPPORT.NEED_HELP' | translate }}</span>
+      <div class="track-support-links">
+        <a href="tel:+201043674944" class="track-support-btn" dir="ltr">01043674944</a>
+        <a href="https://wa.me/201043674944" target="_blank" rel="noopener noreferrer" class="track-support-btn track-support-btn--wa">
+          {{ 'SUPPORT.WHATSAPP_LABEL' | translate }}
+        </a>
+      </div>
+    </div>
     <a routerLink="/" class="btn-home">{{ 'COMMON.BACK_HOME' | translate }}</a>
   </div>
 
@@ -106,6 +115,17 @@
           </li>
         </ul>
       </section>
+
+      <!-- ── Complaints & Technical Support Callout ─────────────────────────── -->
+      <div class="track-support-box">
+        <span class="track-support-label">{{ 'SUPPORT.NEED_HELP' | translate }}</span>
+        <div class="track-support-links">
+          <a href="tel:+201043674944" class="track-support-btn" dir="ltr">01043674944</a>
+          <a href="https://wa.me/201043674944" target="_blank" rel="noopener noreferrer" class="track-support-btn track-support-btn--wa">
+            {{ 'SUPPORT.WHATSAPP_LABEL' | translate }}
+          </a>
+        </div>
+      </div>
 
     </div>
   </ng-container>

@@ -1,6 +1,11 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { TranslateService } from '@ngx-translate/core';
+import {
+  SUPPORT_PHONE_DISPLAY,
+  SUPPORT_PHONE_TEL,
+  SUPPORT_WHATSAPP_URL,
+} from '../../core/utils/whatsapp.util';
 
 @Component({
   selector: 'app-privacy-policy',
@@ -12,6 +17,9 @@ export class PrivacyPolicyComponent implements OnInit {
   readonly translate = inject(TranslateService);
 
   readonly emailAddress = 'vitatrexshop@gmail.com';
+  readonly supportPhone = SUPPORT_PHONE_DISPLAY;
+  readonly supportPhoneTel = SUPPORT_PHONE_TEL;
+  readonly supportWhatsappUrl = SUPPORT_WHATSAPP_URL;
 
   ngOnInit(): void {
     this.updateTitle();

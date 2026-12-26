@@ -922,3 +922,119 @@ body:has(.product-lightbox-backdrop) {
     pointer-events: none !important;
   }
 }
+
+// Shared Complaints & Technical Support contact strips across Policy pages
+.support-phone-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.65rem;
+  margin-top: 0.75rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: 12px;
+  background: #f5f2fc;
+  border: 1px solid #e4dbf6;
+
+  .support-phone-prefix {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #3f3566;
+  }
+
+  .support-phone-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.22rem 0.7rem;
+    border-radius: 999px;
+    background: #ffffff;
+    border: 1px solid #c9b8ec;
+    color: #20174b;
+    font-size: 0.92rem;
+    font-weight: 800;
+    text-decoration: none;
+
+    &:hover {
+      border-color: #5e439b;
+      color: #5e439b;
+    }
+  }
+
+  .support-wa-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.24rem 0.75rem;
+    border-radius: 999px;
+    background: #16a34a;
+    color: #ffffff;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-decoration: none;
+
+    &:hover {
+      background: #15803d;
+      color: #ffffff;
+    }
+  }
+}
+
+.policy-contact-box {
+  .contact-channels {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .contact-phone-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+
+    @media (max-width: 768px) {
+      justify-content: center;
+    }
+  }
+
+  .contact-phone-label {
+    font-size: 0.88rem;
+    color: rgba(255, 255, 255, 0.85);
+    font-weight: 600;
+  }
+
+  .contact-phone-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.24rem 0.75rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #ffffff;
+    font-size: 0.96rem;
+    font-weight: 800;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.26);
+      color: #ffffff;
+    }
+  }
+
+  .contact-wa-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.26rem 0.78rem;
+    border-radius: 999px;
+    background: #22c55e;
+    color: #ffffff;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background: #16a34a;
+      color: #ffffff;
+    }
+  }
+}
