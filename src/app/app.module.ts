@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { APP_INITIALIZER, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { HTTP_INTERCEPTORS, HttpClientModule, HttpClient } from '@angular/common/http';
 import { TranslateModule, TranslateLoader } from '@ngx-translate/core';
@@ -8,14 +8,17 @@ import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { SharedModule } from './shared/shared.module';
 
-// Interceptors
 import { ApiHeaderInterceptor } from './core/interceptors/api-header.interceptor';
 import { LoadingInterceptor } from './core/interceptors/loading.interceptor';
 import { ErrorInterceptor } from './core/interceptors/error.interceptor';
+import { SettingsService } from './core/services/settings.service';
 
-// AoT requires an exported function for factories
 export function HttpLoaderFactory(http: HttpClient) {
   return new TranslateHttpLoader(http, './assets/i18n/', '.json');
+}
+
+export function initializeStoreSettingsFactory(settingsService: SettingsService) {
+  return () => settingsService.loadInitialStoreSettings();
 }
 
 @NgModule({
@@ -35,7 +38,12 @@ export function HttpLoaderFactory(http: HttpClient) {
     SharedModule,
   ],
   providers: [
-    // ORDER MATTERS: ApiHeader runs first, then Loading, then Error wraps everything
+    {
+      provide: APP_INITIALIZER,
+      useFactory: initializeStoreSettingsFactory,
+      deps: [SettingsService],
+      multi: true,
+    },
     {
       provide: HTTP_INTERCEPTORS,
       useClass: ApiHeaderInterceptor,

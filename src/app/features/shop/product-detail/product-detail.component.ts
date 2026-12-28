@@ -305,28 +305,31 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
     return list;
   }
 
-  /** Generate colorful category & health pills matching the 360 Nutrition style */
   getPills(product?: Product | null): HealthPill[] {
-    if (!product) return [];
-    const pills: HealthPill[] = [];
-    const catName = this.getCategoryName(product).toLowerCase();
-
-    if (catName.includes('مناعة') || catName.includes('immun')) {
-      pills.push({ label: this.translate.instant('PRODUCT.PILL_IMMUNITY'), emoji: '', colorClass: 'pill--blue' });
-      pills.push({ label: this.translate.instant('PRODUCT.PILL_DAILY_CARE'), emoji: '', colorClass: 'pill--green' });
-    } else if (catName.includes('أطفال') || catName.includes('kid')) {
-      pills.push({ label: this.translate.instant('PRODUCT.PILL_KIDS_GROWTH'), emoji: '', colorClass: 'pill--orange' });
-      pills.push({ label: this.translate.instant('PRODUCT.PILL_DAILY_CARE'), emoji: '', colorClass: 'pill--green' });
-    } else if (catName.includes('نوم') || catName.includes('sleep')) {
-      pills.push({ label: this.translate.instant('PRODUCT.PILL_DEEP_SLEEP'), emoji: '', colorClass: 'pill--purple' });
-      pills.push({ label: this.translate.instant('PRODUCT.PILL_NERVOUS_SYSTEM'), emoji: '', colorClass: 'pill--pink' });
-    } else {
-      pills.push({ label: this.translate.instant('PRODUCT.PILL_DAILY_CARE'), emoji: '', colorClass: 'pill--green' });
-      pills.push({ label: this.translate.instant('PRODUCT.PILL_IMMUNITY_SUPPORT'), emoji: '', colorClass: 'pill--blue' });
+    if (!product || !Array.isArray(product.pills) || product.pills.length === 0) {
+      return [];
     }
+    const lang = (this.translate?.currentLang || 'ar') as LanguageCode;
+    const validColors = new Set(['green', 'blue', 'teal', 'orange', 'purple', 'pink']);
+    const fallbackCycle = ['green', 'blue', 'teal', 'orange', 'purple', 'pink'];
 
-    pills.push({ label: this.translate.instant('PRODUCT.PILL_NATURAL_100'), emoji: '', colorClass: 'pill--teal' });
-    return pills;
+    return product.pills
+      .map((item, idx) => {
+        const label =
+          lang === 'en'
+            ? (item?.labelEn || item?.label || '').trim()
+            : (item?.label || item?.labelEn || '').trim();
+        const rawColor = String(item?.color || '').trim().toLowerCase();
+        const resolvedColor = validColors.has(rawColor)
+          ? rawColor
+          : fallbackCycle[idx % fallbackCycle.length];
+        return {
+          label,
+          emoji: '',
+          colorClass: `pill--${resolvedColor}`,
+        };
+      })
+      .filter((p) => p.label.length > 0);
   }
 
   getLocalizedBenefits(product?: Product | null): string[] {

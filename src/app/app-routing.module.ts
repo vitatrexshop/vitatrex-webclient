@@ -165,6 +165,7 @@ const routes: Routes = [
     RouterModule.forRoot(routes, {
       scrollPositionRestoration: 'enabled',
       anchorScrolling: 'enabled',
+      onSameUrlNavigation: 'reload',
       useHash: false,
     }),
   ],

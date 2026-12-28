@@ -85,16 +85,17 @@
         <!-- Product Title -->
         <h1 class="product-title-360">{{ product | l10n:'name' }}</h1>
 
-        <!-- Health & Benefit Pills Row -->
-        <div class="health-pills-row">
-          <span
-            *ngFor="let pill of getPills(product)"
-            class="health-pill"
-            [ngClass]="pill.colorClass"
-          >
-            <span class="pill-label">{{ pill.label }}</span>
-          </span>
-        </div>
+        <ng-container *ngIf="getPills(product) as pills">
+          <div class="health-pills-row" *ngIf="pills.length > 0">
+            <span
+              *ngFor="let pill of pills"
+              class="health-pill"
+              [ngClass]="pill.colorClass"
+            >
+              <span class="pill-label">{{ pill.label }}</span>
+            </span>
+          </div>
+        </ng-container>
 
         <!-- Price Row -->
         <div class="price-row-360" *ngIf="selectedVariant">

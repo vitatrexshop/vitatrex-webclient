@@ -31,6 +31,14 @@ export interface ActiveIngredient {
   amountOrDescriptionEn?: string;
 }
 
+export type ProductPillColor = 'green' | 'blue' | 'teal' | 'orange' | 'purple' | 'pink';
+
+export interface ProductPill {
+  label: string;
+  labelEn?: string;
+  color?: ProductPillColor;
+}
+
 export interface ProductBadge {
   _id?: string;
   title: { ar: string; en: string } | string;
@@ -83,6 +91,7 @@ export interface Product {
   activeIngredients?: ActiveIngredient[];
   keyBenefits?: KeyBenefit[];
   badges?: ProductBadge[];
+  pills?: ProductPill[];
   features?: (ProductFeature | ProductBadge | string)[];
   tags?: string[];
   translations?: {

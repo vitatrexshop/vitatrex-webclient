@@ -1,16 +1,16 @@
+import { inject } from '@angular/core';
 import { CanMatchFn } from '@angular/router';
 import { environment } from '../../../environments/environment';
+import { SettingsService } from '../services/settings.service';
 
-/**
- * Returns true only when running a production build with siteLocked enabled.
- * Keeps local development unaffected while completely locking down production.
- */
 export function isProductionSiteLocked(): boolean {
-  return Boolean(environment.production && environment.siteLocked);
+  return Boolean(environment.siteLocked);
 }
 
-/** Matches locked/maintenance routes exclusively when production lock is active. */
-export const isSiteLockedGuard: CanMatchFn = () => isProductionSiteLocked();
+export const isSiteLockedGuard: CanMatchFn = () => {
+  return inject(SettingsService).isSiteLocked;
+};
 
-/** Blocks all storefront feature routes when production lock is active. */
-export const isSiteUnlockedGuard: CanMatchFn = () => !isProductionSiteLocked();
+export const isSiteUnlockedGuard: CanMatchFn = () => {
+  return !inject(SettingsService).isSiteLocked;
+};

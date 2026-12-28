@@ -62,6 +62,7 @@ export interface AutoCheapestOfferSettings {
 
 export interface StoreSettings {
   _id?: string;
+  siteLocked?: boolean;
   autoCheapestOffer: AutoCheapestOfferSettings;
   createdAt?: string;
   updatedAt?: string;
