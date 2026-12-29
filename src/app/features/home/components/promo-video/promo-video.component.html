@@ -1,10 +1,3 @@
-<!-- ══════════════════════════════════════════════════════════════
-     VITATRIX PROMO VIDEO — Section 2
-     Dynamic video from /api/v1/settings/promo-video
-     80vw centered container, GSAP ScrollTrigger entrance
-     ══════════════════════════════════════════════════════════════ -->
-
-<!-- ── SKELETON LOADER ───────────────────────────────────────── -->
 <section
   *ngIf="isLoading"
   class="promo-video-section promo-video-section--skeleton"
@@ -15,7 +8,6 @@
     <div class="sk-video sk-shimmer">
       <div class="sk-play-icon sk-shimmer"></div>
     </div>
-    <!-- Editorial Statement Skeleton (Prevents Layout Shift) -->
     <div class="sk-statement" aria-hidden="true">
       <div class="sk-statement-title sk-shimmer"></div>
       <div class="sk-statement-desc sk-shimmer"></div>
@@ -23,47 +15,41 @@
   </div>
 </section>
 
-<!-- ── LOADED PROMO VIDEO SECTION ────────────────────────────── -->
 <section
   #videoSection
-  *ngIf="!isLoading"
+  *ngIf="!isLoading && isSectionActive"
   class="promo-video-section"
   [attr.aria-label]="'PROMO_VIDEO.SECTION_ARIA' | translate"
 >
-
-
   <div class="promo-video-container">
-
-    <!-- Video Wrapper (80vw premium frame, clickable to play/pause) -->
     <div
+      #videoFrame
       class="promo-video-frame"
       (click)="togglePlay($event)"
       role="region"
       [attr.aria-label]="'PROMO_VIDEO.PLAYER_ARIA' | translate"
     >
-
-      <!-- ── HTML5 Video Player ────────────────────────────────── -->
       <video
         #videoEl
         class="promo-video-el"
         [src]="videoUrl"
-        [poster]="posterUrl"
+        [attr.poster]="posterUrl || null"
+        muted
         [muted]="isMuted"
         playsinline
         webkit-playsinline
         loop
-        preload="none"
+        preload="metadata"
+        (loadeddata)="onLoadedData()"
         (play)="onPlay()"
         (pause)="onPause()"
         (playing)="onPlay()"
         (ended)="onVideoEnded()"
-        (error)="onVideoError($event)"
+        (error)="onVideoError()"
         [attr.aria-label]="'PROMO_VIDEO.SECTION_ARIA' | translate"
       ></video>
 
-      <!-- Custom Overlay Controls (Bottom Bar) -->
       <div class="promo-video-controls" (click)="$event.stopPropagation()">
-        <!-- Play / Pause Button -->
         <button
           class="ctrl-btn ctrl-play"
           type="button"
@@ -79,7 +65,6 @@
           </svg>
         </button>
 
-        <!-- Mute / Unmute Toggle -->
         <button
           class="ctrl-btn ctrl-mute"
           type="button"
@@ -96,7 +81,6 @@
         </button>
       </div>
 
-      <!-- Large Glowing Center Play Button (Shown when paused) -->
       <button
         *ngIf="!isPlaying"
         class="promo-center-play"
@@ -109,13 +93,10 @@
           <path d="M8 5v14l11-7z"/>
         </svg>
       </button>
+    </div>
 
-    </div><!-- /.promo-video-frame -->
-
-    <!-- Editorial Statement Strip Below Video -->
     <div class="promo-video-statement">
       <div class="statement-headline-wrap">
-        <!-- Playful Hand-Drawn Sparkle & Starburst Doodle Accent -->
         <div class="statement-sparkle-doodle" aria-hidden="true">
           <svg viewBox="0 0 64 64" class="sparkle-svg" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path class="sparkle-star primary-star" d="M32 4 C32 18, 38 24, 52 24 C38 24, 32 30, 32 44 C32 30, 26 24, 12 24 C26 24, 32 18, 32 4 Z" fill="url(#sparkleGrad)" />
@@ -134,7 +115,6 @@
           {{ promoVideo | l10n:'title':('PROMO_VIDEO.STATEMENT_TITLE' | translate) }}
         </h2>
 
-        <!-- Organic Hand-Drawn Curved Swoosh Underline -->
         <div class="statement-brush-swoosh" aria-hidden="true">
           <svg viewBox="0 0 160 20" class="swoosh-svg" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path class="swoosh-path" d="M6 14 C 45 4, 115 5, 154 12" stroke="#10b981" stroke-width="3.5" stroke-linecap="round" />
@@ -146,6 +126,5 @@
         {{ 'PROMO_VIDEO.STATEMENT_DESC' | translate }}
       </p>
     </div>
-
-  </div><!-- /.promo-video-container -->
+  </div>
 </section>

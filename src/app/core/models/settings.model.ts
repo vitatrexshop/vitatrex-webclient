@@ -22,6 +22,7 @@ export interface PromoVideoSettings {
   posterImageUrl?: string;
   title?: string;
   subtitle?: string;
+  isActive?: boolean;
   translations?: {
     en?: {
       title?: string;

@@ -90,7 +90,7 @@ export class SettingsService {
   }
 
   getPromoVideoSettings(): Observable<PromoVideoSettings> {
-    return this.api.get<PromoVideoSettings>(PROMO_VIDEO_SETTINGS_API).pipe(
+    return this.api.get<PromoVideoSettings>(`${PROMO_VIDEO_SETTINGS_API}?_t=${Date.now()}`).pipe(
       map((res: any) => (res?.data ?? res) as PromoVideoSettings)
     );
   }
