@@ -51,14 +51,8 @@ export class PromoVideoComponent implements OnInit, OnDestroy {
   isPlaying = false;
   isMuted = true;
   hasError = false;
-  useFallbackVideo = false;
   useFallbackPoster = false;
   promoVideo: PromoVideoSettings | null = null;
-
-  readonly defaultVideo =
-    'https://res.cloudinary.com/pgal9rlm/video/upload/f_auto,q_auto/v1786502073/samples/cld-sample-video.mp4';
-  readonly defaultPoster =
-    'https://images.unsplash.com/photo-1550989460-0adf9ea622e2?auto=format&fit=crop&w=1200&q=80';
 
   constructor(@Inject(PLATFORM_ID) platformId: object) {
     this.isBrowser = isPlatformBrowser(platformId);
@@ -77,12 +71,11 @@ export class PromoVideoComponent implements OnInit, OnDestroy {
   }
 
   get isSectionActive(): boolean {
-    return this.promoVideo?.isActive !== false;
+    return this.promoVideo?.isActive !== false && !!this.videoUrl && !this.hasError;
   }
 
   fetchData(): void {
     this.isLoading = true;
-    this.useFallbackVideo = false;
     this.useFallbackPoster = false;
     this.hasError = false;
     this.cdr.detectChanges();
@@ -118,11 +111,8 @@ export class PromoVideoComponent implements OnInit, OnDestroy {
   }
 
   get videoUrl(): string {
-    if (this.useFallbackVideo) {
-      return this.defaultVideo;
-    }
     const raw = this.promoVideo?.videoUrl?.trim();
-    if (!raw) return this.defaultVideo;
+    if (!raw) return '';
     if (raw.startsWith('http://') || raw.startsWith('https://') || raw.startsWith('blob:')) {
       return this.optimizeCloudinaryVideoUrl(raw);
     }
@@ -231,10 +221,6 @@ export class PromoVideoComponent implements OnInit, OnDestroy {
 
     if (vid.paused || vid.ended) {
       this.userPausedManually = false;
-      if (this.hasError && !this.useFallbackVideo) {
-        this.recoverWithFallbackVideo();
-        return;
-      }
       const playPromise = vid.play();
       if (playPromise !== undefined) {
         playPromise
@@ -255,12 +241,8 @@ export class PromoVideoComponent implements OnInit, OnDestroy {
                 this.cdr.markForCheck();
               })
               .catch(() => {
-                if (!this.useFallbackVideo) {
-                  this.recoverWithFallbackVideo();
-                } else {
-                  this.hasError = true;
-                  this.cdr.markForCheck();
-                }
+                this.hasError = true;
+                this.cdr.markForCheck();
               });
           });
       }
@@ -305,29 +287,10 @@ export class PromoVideoComponent implements OnInit, OnDestroy {
   }
 
   onVideoError(): void {
-    if (!this.useFallbackVideo) {
-      this.recoverWithFallbackVideo();
-      return;
-    }
     this.hasError = true;
     this.isPlaying = false;
+    this.intersectionObserver?.disconnect();
     this.cdr.markForCheck();
-  }
-
-  private recoverWithFallbackVideo(): void {
-    this.useFallbackVideo = true;
-    this.useFallbackPoster = true;
-    this.hasError = false;
-    this.cdr.detectChanges();
-
-    const vid = this.videoEl?.nativeElement;
-    if (vid) {
-      vid.src = this.defaultVideo;
-      vid.load();
-      if (!this.userPausedManually) {
-        this.tryAutoplay();
-      }
-    }
   }
 
   private initScrollAnimation(): void {
