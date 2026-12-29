@@ -11,8 +11,7 @@
   #    max-age = 1 year | includeSubDomains | preload-list eligible
   Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
 
-  # 2. Content Security Policy (CSP)
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https://res.cloudinary.com https://images.unsplash.com https://api.vitatrexshop.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://api.vitatrexshop.com; media-src 'self' data: blob: https://api.vitatrexshop.com; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https://res.cloudinary.com https://images.unsplash.com https://api.vitatrexshop.com https://www.google-analytics.com https://www.googletagmanager.com; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://api.vitatrexshop.com https://res.cloudinary.com https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com; media-src 'self' data: blob: https://api.vitatrexshop.com https://res.cloudinary.com https://commondatastorage.googleapis.com; object-src 'none'; frame-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
 
   # 3. X-Content-Type-Options — prevents MIME-type sniffing
   Header always set X-Content-Type-Options "nosniff"

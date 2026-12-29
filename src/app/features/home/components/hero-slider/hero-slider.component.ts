@@ -149,9 +149,6 @@ export class HeroSliderComponent implements OnInit, OnDestroy {
     );
   }
 
-  // ════════════════════════════════════════════════════════════════
-  // 🎬  GSAP SCROLL-TRIGGER ANIMATIONS (banner fruits + manifesto)
-  // ════════════════════════════════════════════════════════════════
   private initScrollTriggerAnimations(): void {
     if (!this.isBrowser || !this.heroWrapperEl?.nativeElement) return;
     const wrapper = this.heroWrapperEl.nativeElement;
@@ -160,28 +157,33 @@ export class HeroSliderComponent implements OnInit, OnDestroy {
     ScrollTrigger.getAll().forEach((t) => t.kill());
 
     this.ctx = gsap.context(() => {
-      // 1. Brand Name reveal
-      gsap.fromTo(
-        '.hero-brand',
-        { opacity: 0.85, letterSpacing: '2px' },
-        { opacity: 1, letterSpacing: '0px', duration: 0.8, ease: 'power2.out', clearProps: 'all' }
-      );
+      const brandEl = wrapper.querySelector<HTMLElement>('.hero-brand');
+      if (brandEl) {
+        gsap.fromTo(
+          brandEl,
+          { opacity: 0.85, letterSpacing: '2px' },
+          { opacity: 1, letterSpacing: '0px', duration: 0.8, ease: 'power2.out', clearProps: 'all' }
+        );
+      }
 
-      // 2. Slogan reveal
-      gsap.fromTo(
-        '.hero-slogan',
-        { opacity: 0.85 },
-        { opacity: 1, duration: 0.6, delay: 0.2, ease: 'power2.out', clearProps: 'all' }
-      );
+      const sloganEl = wrapper.querySelector<HTMLElement>('.hero-slogan');
+      if (sloganEl) {
+        gsap.fromTo(
+          sloganEl,
+          { opacity: 0.85 },
+          { opacity: 1, duration: 0.6, delay: 0.2, ease: 'power2.out', clearProps: 'all' }
+        );
+      }
 
-      // 3. Banner reveal
-      gsap.fromTo(
-        '.hero-banner-frame',
-        { opacity: 0.85, y: 15, scale: 0.99 },
-        { opacity: 1, y: 0, scale: 1, duration: 0.7, delay: 0.1, ease: 'power2.out', clearProps: 'all' }
-      );
+      const bannerEl = wrapper.querySelector<HTMLElement>('.hero-banner-frame');
+      if (bannerEl) {
+        gsap.fromTo(
+          bannerEl,
+          { opacity: 0.85, y: 15, scale: 0.99 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.7, delay: 0.1, ease: 'power2.out', clearProps: 'all' }
+        );
+      }
 
-      // 4. Manifesto strip reveal
       const manifestoEl = wrapper.querySelector<HTMLElement>('.hero-manifesto-strip');
       if (manifestoEl) {
         gsap.fromTo(
@@ -189,31 +191,36 @@ export class HeroSliderComponent implements OnInit, OnDestroy {
           { opacity: 0.85, y: 15 },
           { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out', clearProps: 'all' }
         );
-        gsap.fromTo(
-          '.arrow-loop',
-          { strokeDashoffset: 300 },
-          {
-            strokeDashoffset: 0,
-            duration: 0.85,
-            ease: 'power2.out',
-            clearProps: 'strokeDashoffset',
-            scrollTrigger: { trigger: manifestoEl, start: 'top 95%', once: true },
-          }
-        );
-        gsap.fromTo(
-          '.arrow-head',
-          { scale: 0, opacity: 0, transformOrigin: '91px 63px' },
-          {
-            scale: 1,
-            opacity: 1,
-            duration: 0.45,
-            ease: 'back.out(2.4)',
-            clearProps: 'all',
-            scrollTrigger: { trigger: manifestoEl, start: 'top 95%', once: true },
-          }
-        );
+        const arrowLoopEl = manifestoEl.querySelector<SVGElement>('.arrow-loop');
+        if (arrowLoopEl) {
+          gsap.fromTo(
+            arrowLoopEl,
+            { strokeDashoffset: 300 },
+            {
+              strokeDashoffset: 0,
+              duration: 0.85,
+              ease: 'power2.out',
+              clearProps: 'strokeDashoffset',
+              scrollTrigger: { trigger: manifestoEl, start: 'top 95%', once: true },
+            }
+          );
+        }
+        const arrowHeadEl = manifestoEl.querySelector<SVGElement>('.arrow-head');
+        if (arrowHeadEl) {
+          gsap.fromTo(
+            arrowHeadEl,
+            { scale: 0, opacity: 0, transformOrigin: '91px 63px' },
+            {
+              scale: 1,
+              opacity: 1,
+              duration: 0.45,
+              ease: 'back.out(2.4)',
+              clearProps: 'all',
+              scrollTrigger: { trigger: manifestoEl, start: 'top 95%', once: true },
+            }
+          );
+        }
       }
-
     }, wrapper);
   }
 }

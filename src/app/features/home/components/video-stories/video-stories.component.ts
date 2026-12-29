@@ -201,6 +201,13 @@ export class VideoStoriesComponent implements OnInit, OnDestroy {
       raw.startsWith('https://') ||
       raw.startsWith('blob:')
     ) {
+      if (
+        raw.includes('res.cloudinary.com') &&
+        raw.includes('/video/upload/') &&
+        !raw.includes('/video/upload/f_')
+      ) {
+        return raw.replace('/video/upload/', '/video/upload/f_auto,q_auto/');
+      }
       return raw;
     }
     if (raw.startsWith('/uploads')) return `${environment.mediaBaseUrl}${raw}`;
